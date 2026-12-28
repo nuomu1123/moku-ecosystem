@@ -148,7 +148,7 @@ export function runVerify(options = {}) {
     'protected-paths',
     true,
     ownerApprovalRequired
-      ? `命中 ${protectedHits.length} 个受保护路径，需所有者批准（ownerApprovalRequired=true）`
+      ? `仓内存在 ${protectedHits.length} 个受保护路径（详见 details）；若本次改动涉及它们，合并需所有者批准（ownerApprovalRequired=true）`
       : '未命中受保护路径',
     protectedHits.map((h) => `${h.path} — ${h.reason}`),
     { ownerApprovalRequired },

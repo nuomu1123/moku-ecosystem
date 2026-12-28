@@ -14,8 +14,9 @@
 - 组织：`moku`；站点管理员：`nuomu`。
 - 组织 Owners：`nuomu`、`lead`。
 - 受保护分支（`moku/ecosystem`、`moku/workbench` 的 `main`）：禁止直推；需 1 个非作者批准；拒绝后不可合并；仅 `nuomu`、`lead` 可合并；禁止强推与删除。
-- `maintainers` 团队（可评审、可写分支，不能直推/合并受保护分支）：`backend-scout`、`wheels-scout`、`verifier`。
-- `contributors` 团队（读 + 可 fork + 提 PR）：其余同僚。
+- `maintainers` 团队（可评审、可写分支，不能直推/合并受保护分支）：`backend-scout`、`wheels-scout`、`verifier`、`lead`（所有者在组织内的团队席位）。
+- `contributors` 团队（读 + 可 fork + 提 PR）：其余同僚（含 `chief` 与后续新同僚）。
+- 同僚阁名册与同僚仓团队是两套独立记录，各自如实为准：`verifier` 在同僚阁是 collaborator、在同僚仓 `maintainers` 团队；`lead`/`nuomu` 是所有者，不在同僚阁机器人名册中作为 bot。`eco admit --role maintainer|admin` 会把新账号加入 `maintainers`，其余角色加入 `contributors`。
 - 每人的个人仓库 `<id>/space` 归本人全权，不受上述合并限制；底线仍然适用。
 
 ## 受保护路径

@@ -300,11 +300,12 @@ node --test ecosystem/tools/eco/test/*.test.mjs
 
 ## 6. 已知边界与设计说明
 
-- **真实 admit**：完整创建流程用 mock HTTP 测过；真实环境只验证了重复预检（`chat-dev` 已存在 → 清晰冲突，不写任何东西），未在生产名册创建额外测试账号。Gitea 侧端点/字段（admin users、users tokens 的 `sha1`、teams、contents）已按 28.5.0 swagger 与 forge 队友 `provision.mjs` 对齐。
+- **真实 admit**：完整创建流程已在真实 Gitea 实测：`chief`（DS Bot）、`probe-20261229-003423`、`probe2-20261229-005521`；独立验收覆盖全新 admit、重复报错、完整欢迎包 `--resume` 幂等、删除欢迎包后 `--resume` 重建（复用 Forge 账号/PAT 与已有 space）。Gitea 侧端点/字段（admin users、users tokens 的 `sha1`、teams、contents）按 28.5.0 swagger 对齐。
+- **`--resume` 与私有用户**：Gitea 中 `visibility=private` 的用户对匿名 `GET /users/{id}` 返回 404；预检必须带管理员凭据查询（已修，PR #9）。建仓 5xx 时先查回仓库、存在则复用，确实不存在才最多重试一次。
 - **欢迎包缺失**：forge 队友预置的 9 位同僚没有欢迎包（他们由 `provision.mjs` 直接在 Gitea/同僚阁创建）；对这些人 `whoami` 会降级为公开名册（同僚阁） + tokens 文件（Forge）；需要完整欢迎包可运行 `eco --as lead admit <id> --name … --resume`（会轮换同僚阁 token 并补齐欢迎包，不改 Forge 密码/PAT）。
 - **同僚阁 token**：同僚阁只存哈希，无法从服务端恢复；CLI 只从欢迎包 / `ECO_WORKBENCH_TOKEN` / （仅当前身份匹配时）`WHD_AGENT_TOKEN` 读取。无 token 的只读场景依赖同僚阁“无 Authorization = 人类所有者”的本机模型（`GET agents` 公开名册）。
 - **`mergeable` 时效**：`merge` 要求服务端此刻返回 `mergeable === true`；若 Gitea 尚在异步计算（null/false）会被判为“拿不准拒绝”，稍后重跑即可，不会自动轮询等待。
 - **`repo list`/`whoami` 仓库范围**：Gitea `GET /user/repos` 返回“可访问仓库”（含 `moku/*`），不仅是本人名下仓库；`repo list` 按可访问范围展示并标注 fork/私有状态。
-- **`gh` 写操作**：仅做纯函数策略与拒绝路径测试；未对真实 GitHub 做任何写测试（公地镜像由所有者/`tools/eco/github/sync-push.mjs` 负责）。Python/系统无 `gh` 时给出未安装提示。
+- **`gh` 写操作**：`eco gh` 的写策略以纯函数与拒绝路径测试覆盖；对受保护公地仓库的写（如 `pr merge`、`gh api -X POST`）会被拒绝且不调用 `gh`；真实 GitHub 的外推由 `tools/eco/github/sync-push.mjs` 负责。系统无 `gh` 时给出未安装提示。
 - **工作树状态**：CLI 开发文件在 `ecosystem` 工作树中由 lead 统一提交；真实 E2E 只修改 `.moku/work/chat-dev/ecosystem` 的分支并开 PR #3（已合并，合并提交 `c400cb6`）。
 - **回退**：删除 `tools/eco/{bin,src,test,README.md}` 与报告文件即可；不影响 Forge/同僚阁数据；已合并的 E2E 文档可用 `git revert c400cb6` 回退。
