@@ -35,7 +35,11 @@
     "tier": "external",
     "notes": "外部平台（github.com）；只有公地内容可推送，严禁把 warehouse/、workbench-data/、.moku/、凭据推到公开镜像（宪章 §2.2）。"
   },
-  "verifiedWith": [],
+  "verifiedWith": [
+    {
+      "note": "sync-push 快进推送 88bf106 → 40db882 成功；GitHub Actions run 52337594997（push/main）success；PR #2（v7 预验）run 52337049562 success 后关闭清理"
+    }
+  ],
   "contribute": "外部贡献走 GitHub PR/Issue；镜像同步、外部 PR 导入与合并由所有者（nuomu / lead）执行，见 docs/ARCHITECTURE.md §7。改本卡走 moku/ecosystem PR。",
   "related": [
     "commons.ecosystem",
@@ -48,7 +52,7 @@
     "external",
     "ci"
   ],
-  "notes": "本机 ecosystem 仓库 git remote origin 指向该地址。2026-12-29 本次登记未验证远端与本地是否同步，也未观测到 .github/ 工作流目录（尚未出现）；不据此推断镜像不存在。",
+  "notes": "GitHub 是公开镜像与外部 PR/Issue 入口，不是全量真源：只镜像 ecosystem 仓（不含根工作区/个人数据）。2026-12-29 实测：主分支 40db882 已由 sync-push 快进推送；Actions eco-verify（checkout/setup-node v7，Node 24）在 push/main run 52337594997 成功。外部 PR 由所有者导入本地 Forge 走评审后再随镜像回到 GitHub。",
   "sources": [
     "git -C ecosystem remote -v → origin https://github.com/nuomu1123/moku-ecosystem.git（2026-12-29 观测）",
     "docs/ARCHITECTURE.md §1（外部公地）、§7（GitHub 成员资格与同步）",

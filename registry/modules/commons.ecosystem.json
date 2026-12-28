@@ -39,7 +39,12 @@
     "tier": "data",
     "notes": "公地仓库只含公地内容：真实数据（warehouse/、workbench-data/、.moku/、DS Bot 状态）与凭据不进此仓库（宪章 §2）。日常合并由所有者代理 lead 执行。"
   },
-  "verifiedWith": [],
+  "verifiedWith": [
+    {
+      "node": "24.22.2",
+      "note": "eco verify --ci 全 PASS（secrets 0、JSON 34+、registry OK、tests 34/34）；PR #4 merged_by=lead，GitHub Actions run 52337594997 success（2026-12-29）"
+    }
+  ],
   "contribute": "在 moku/ecosystem 的 fork 上开分支修改，运行 eco verify 后提 PR；至少 1 名非作者评审者批准，由所有者（nuomu / lead）合并。改宪章/治理/受保护路径需所有者逐条确认。",
   "related": [
     "tool.eco-cli",
@@ -54,7 +59,7 @@
     "repository",
     "governance"
   ],
-  "notes": "本地仓库根 D:/dsh-workspace/ecosystem 是独立 git 仓库（不属于根工作区白名单）。2026-12-29 观测 HEAD 为 8fe29a6（宪章 v1.0、架构与贡献指南）；README 目录树里的 templates/ 尚未出现。",
+  "notes": "本地仓库根 D:/dsh-workspace/ecosystem 是独立 git 仓库（不属于根工作区白名单）。2026-12-29 观测 HEAD 40db882：已合并 PR #1（forge 权限实测）、#3（eco CLI 真实端到端）、#4（四路集成：CLI/门禁/登记/Forge/GitHub 桥）；本地 Forge main 与 GitHub main 同步。目录含 CONSTITUTION.md、GOVERNANCE/、README.md、MAP.md、docs/、registry/、modules/、templates/、tools/eco/、.github/。",
   "sources": [
     "git -C ecosystem log --oneline -1 → 8fe29a6；git remote -v → origin https://github.com/nuomu1123/moku-ecosystem.git（2026-12-29 观测）",
     "CONSTITUTION.md v1.0（施行日期 2026-12-28，所有者老板 / 所有者代理 lead）",

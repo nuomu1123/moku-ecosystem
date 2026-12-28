@@ -647,13 +647,13 @@
       "kind": "connector",
       "layer": "external",
       "owner": "lead",
-      "stability": "experimental",
+      "stability": "beta",
       "home": {
         "kind": "repo-path",
-        "value": "tools/eco"
+        "value": "tools/eco/github"
       },
-      "summary": "GitHub 成员接入桥：本地 Forge main → GitHub main 的仅快进同步、外部 PR 导入与 GitHub Actions 入口（架构 §7 规划的 tools/eco/github）。",
-      "interfaceCount": 2,
+      "summary": "GitHub 成员接入桥（已落地）：本地 Forge main → GitHub main 仅快进同步、GitHub PR 导入本地评审、Actions 入口与同步状态查询。",
+      "interfaceCount": 4,
       "capabilityCount": 3,
       "related": [
         "commons.ecosystem",

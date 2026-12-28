@@ -125,7 +125,7 @@ DS Bot 的 Chief 团队、实时能力与连接器。
 - `collab.workbench.project-board`：health 观测 routes=11；依赖 agent-directory。
 - `collab.workbench.resource-steward`：health 观测 routes=5；依赖 agent-directory。
 - `collab.workbench.team-chat`：health 观测 routes=4；依赖 agent-directory。
-- `commons.ecosystem`：本地仓库根 D:/dsh-workspace/ecosystem 是独立 git 仓库（不属于根工作区白名单）。2026-12-29 观测 HEAD 为 8fe29a6（宪章 v1.0、架构与贡献指南）；README 目录树里的 templates/ 尚未出现。
+- `commons.ecosystem`：本地仓库根 D:/dsh-workspace/ecosystem 是独立 git 仓库（不属于根工作区白名单）。2026-12-29 观测 HEAD 40db882：已合并 PR #1（forge 权限实测）、#3（eco CLI 真实端到端）、#4（四路集成：CLI/门禁/登记/Forge/GitHub 桥）；本地 Forge main 与 GitHub main 同步。目录含 CONSTITUTION.md、GOVERNANCE/、README.md、MAP.md、docs/、registry/、modules/、templates/、tools/eco/、.github/。
 
 ## 同僚仓层 · forge（1）
 
@@ -137,7 +137,7 @@ DS Bot 的 Chief 团队、实时能力与连接器。
 
 **备注（来自卡片 notes）**
 
-- `forge.gitea`：2026-12-29 观测：.moku/forge/ 含 bin/gitea.exe、data/gitea.db、custom/conf/app.ini、log/、run/；Gitea 正在监听 3300 且版本 28.5.0；当时 .moku/forge/FORGE.json 尚未出现（eco 服务发现配置以实际为准）。
+- `forge.gitea`：2026-12-29 观测：.moku/forge/ 含 bin/gitea.exe、data/gitea.db、custom/conf/app.ini、log/、run/；Gitea 28.5.0 仅监听 127.0.0.1:3300；FORGE.json 已就位（url/org/owners/tokensFile 等，无 token）；计划任务 dsh-moku-forge Running。仓库：moku/ecosystem、moku/workbench、每位同僚 <id>/space（含 chief）；保护：禁直推、required_approvals=1、仅 lead/nuomu 可合并、block_admin_merge_override=true。backup.ps1 会优雅停机后 dump；实测 PR #1/#3/#4 合并。
 
 ## 外部公地层 · external（2）
 
@@ -146,12 +146,12 @@ DS Bot 的 Chief 团队、实时能力与连接器。
 | 模块 | 名称 | 类型 | 稳定性 | 归属 | 位置 | 接口 | 说明 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [`external.github`](registry/modules/external.github.json) | GitHub 公开镜像 nuomu1123/moku-ecosystem | mirror | external | nuomu | `url` `https://github.com/nuomu1123/moku-ecosystem` | git：公开镜像（ecosystem 的 git remote origin）；remote：外部 PR / Issue / GitHub Actions 入口 | 外部公地：GitHub 仓库 nuomu1123/moku-ecosystem——只含 ecosystem 仓库内容的公开镜像、外部 PR/Issue 入口与公开 CI（架构 §7）。 |
-| [`link.github-bridge`](registry/modules/link.github-bridge.json) | GitHub 成员接入桥（tools/eco/github） | connector | experimental | lead | `repo-path` `tools/eco` | cli：按架构 §7 规划的同步/导入脚本（如 github/sync-push.mjs）；remote：GitHub Actions / 外部 PR 导入入口（按架构 §7 规划） | GitHub 成员接入桥：本地 Forge main → GitHub main 的仅快进同步、外部 PR 导入与 GitHub Actions 入口（架构 §7 规划的 tools/eco/github）。 |
+| [`link.github-bridge`](registry/modules/link.github-bridge.json) | GitHub 成员接入桥（tools/eco/github） | connector | beta | lead | `repo-path` `tools/eco/github` | cli：sync-push.mjs（快进推送、--dry-run、--run-verify、--json）；cli：import-pr.mjs（GitHub PR → lead fork 分支 → 本地 Forge PR，不自动合并）；cli：status.mjs（认证/可达性/本地与 GitHub main 差异）；remote：GitHub Actions eco-verify（.github/workflows/eco-verify.yml） | GitHub 成员接入桥（已落地）：本地 Forge main → GitHub main 仅快进同步、GitHub PR 导入本地评审、Actions 入口与同步状态查询。 |
 
 **备注（来自卡片 notes）**
 
-- `external.github`：本机 ecosystem 仓库 git remote origin 指向该地址。2026-12-29 本次登记未验证远端与本地是否同步，也未观测到 .github/ 工作流目录（尚未出现）；不据此推断镜像不存在。
-- `link.github-bridge`：并行建设中：截至 2026-12-29 tools/eco/github 尚未出现（tools/eco 当时只有 bin/、forge/、src/、registry/ 与 test/）。home 暂指父目录 tools/eco；接口以 docs/ARCHITECTURE.md §7 为契约，落地后务必更新本卡。
+- `external.github`：GitHub 是公开镜像与外部 PR/Issue 入口，不是全量真源：只镜像 ecosystem 仓（不含根工作区/个人数据）。2026-12-29 实测：主分支 40db882 已由 sync-push 快进推送；Actions eco-verify（checkout/setup-node v7，Node 24）在 push/main run 52337594997 成功。外部 PR 由所有者导入本地 Forge 走评审后再随镜像回到 GitHub。
+- `link.github-bridge`：已落地并通过真实外推（GitHub main = 40db882）与 PR 导入冒烟。GitHub 是公开投影，不是全量真源；根工作区 moku/workbench 不外推。git 直连 GitHub 偶发出口重置时 import-pr 自动回退 patch。
 
 ## 工具层 · tool（7）
 
@@ -174,7 +174,7 @@ DS Bot 的 Chief 团队、实时能力与连接器。
 - `tool.checkup`：本次未运行（全量约 1 分钟，且依赖站点/计划任务现状）；卡片依 README 与目录观测。
 - `tool.digest`：本次未运行引擎；依据目录清单、sources.md 与 AGENTS.md §9 登记。scripts 中有 daily-digest.mjs、weekly-report.mjs、sink.mjs、gh-trending.mjs 等。
 - `tool.dsb-mod`：package.json 标 engines node>=22；本机 Node 24.22.2。package name 为 @local/dsb-mod，版本 0.1.1。
-- `tool.eco-cli`：并行建设中：2026-12-29 观测到 bin/eco.mjs、src/cli.mjs、src/commands/{admit,merge,pr,repo,review,status,submit,verify,whoami}.mjs、forge/bootstrap-config.mjs 与 test/；tools/eco/github 尚未出现。命令面以 --help 与 docs/ARCHITECTURE.md §5 为准。
+- `tool.eco-cli`：2026-12-29 观测：bin/eco.mjs、src/**、test/**（6 文件 34 用例全绿）、forge/、registry/、github/ 均已落地；真实 PR #3（chat-dev 提交，backend-scout 批准，lead 合并）与 PR #4（集成，复审后 lead 合并）走通；admit 已真实创建 chief（含同僚阁/Forge/space/welcome）。合并策略：所有者可合并自有 PR，但必须已有非作者对最新提交的批准。
 - `tool.web-ingest`：2026-12-22 首轮试点：3 个白名单页面 3/3 成功、6 条待复核候选、warehouse 写入 0 条（见 README 当前状态）；本次未复跑。
 
 ---

@@ -113,7 +113,7 @@
     ```
   - 说明：Actions 环境没有 `.moku/`、8720、3300、gh，`eco verify --ci` 正常通过，符合「不依赖本地服务」约束。
   - 唯一提示（非失败）：runner 注释 `Node.js 20 is deprecated... actions/checkout@v4, actions/setup-node@v4` 被强制运行在 Node 24。随后已将 workflow 升为 `actions/checkout@v7` 与 `actions/setup-node@v7`（已核实两个仓库均存在 `v7` tag；checkout 最新 release `v7.0.1`、setup-node 最新 release `v7.2.0`）。
-- 真实 `sync-push` 实推验证：按 lead 的统一流程，同步由 lead 在 Gitea PR #4 合并后用 `sync-push` 执行（见 7.2）；本报告初版时 `git push --dry-run`（env 注入认证）已验证可快进推送 `ee9f7cd..6e72100`，以及 `sync-push --dry-run` 在 up-to-date 状态下返回 0。
+- 真实 `sync-push` 实推验证：按 lead 的统一流程，Gitea PR #4 合并到 `moku/ecosystem` main（merge commit `40db882`，含 v7 工作流 `67a4d1a`）后，由 lead 用 `sync-push` 快进推送到 GitHub：GitHub main 由 `88bf106` 前进到 `40db882`，并触发第 7.2 节的 `push main` Actions；此前 `git push --dry-run`（env 注入认证）已验证可快进推送 `ee9f7cd..6e72100`，以及 `sync-push --dry-run` 在 up-to-date 状态下返回 0。
 
 ### 7.2 v7 工作流验证（临时 PR #2）与第二次 Actions（PR #4 合并后同步触发）
 
@@ -133,12 +133,15 @@
     ```
   - URL：<https://github.com/nuomu1123/moku-ecosystem/actions/runs/52337049562>
 - 验证后已关闭 PR #2 并删除分支 `ci/node-v7-check`：`gh pr view 2` → `state=CLOSED`；GitHub 远端 branches 仅剩 `main`；临时克隆已删除。
-- PR #4（`feat/eco-v1-integration`，含本报告与 v7 工作流改动）合并到 Gitea `moku/ecosystem` 后，由 lead 用 `sync-push` 快进推送到 GitHub main 并触发第二次 `push main` Actions；该次 run 编号：待补（合并推送后补记）。
-- 备注：补写本节时主工作树在 `feat/eco-v1-integration` 分支（`1e0d4bf` 为 PR #4 最新提交）；本地 `main` 与 GitHub main 均为 `88bf106`。
+- PR #4（`feat/eco-v1-integration`，含 v7 工作流与真实运行证据提交 `67a4d1a`）在 Gitea 合并为 merge commit **`40db882`**；随后由 lead 用 `sync-push` 快进推送到 GitHub（GitHub main `88bf106 → 40db882`），触发第二次 `push main` Actions：
+  - **run `52337594997`**：结论 **success**；事件 `push`、分支 `main`、提交 `40db8825ff6d9192828304a77f6beab276bdefcc`；job `eco-verify (Node 24)` 12s（`2026-12-28T16:32:00Z → 16:32:12Z`，job id `161872323333`）；无 deprecated 注释；
+  - URL：<https://github.com/nuomu1123/moku-ecosystem/actions/runs/52337594997>；
+  - 日志：`actions/checkout@v7`（SHA `3d3c42e5…`）、`actions/setup-node@v7`（SHA `8fccf151…`）、node `v24.24.0`；`PASS secrets — 未发现疑似秘密（扫描 121 个文件）`、`PASS forbidden-paths`、`PASS large-files`、`PASS json-parse — 34 个 JSON`、`PASS protected-paths — 25 个受保护路径（ownerApprovalRequired=true）`、`PASS registry`、`PASS tests — 6 个文件，tests=34 pass=34 fail=0` → `[eco verify] OK`。
+- 结论：v7 工作流在 `pull_request`（run `52337049562`）与 `push main`（run `52337594997`）两种事件下均实测成功；真实镜像快进推送后 GitHub main=`40db882`、本地 main 与 `origin/main` 一致。
 
 ## 8. 已知问题与限制
 
-1. **GitHub git 出口不稳**：`github.com:443` 的 clone/fetch/push 偶发 `Connection was reset` / 超时（`api.github.com` 的 `gh api` 正常）。脚本对 fetch/ls-remote/import 的 fetch 最多重试一次；`import-pr` 默认 `auto` 会回退 patch。真实 `import-pr` 的 fetch 路径因此未成功实跑；`sync-push` 的 fetch/推送在真实环境是否稳定还需观察。
+1. **GitHub git 出口不稳**：`github.com:443` 的 clone/fetch/push 偶发 `Connection was reset` / 超时（`api.github.com` 的 `gh api` 正常）。脚本对 fetch/ls-remote/import 的 fetch 最多重试一次；`import-pr` 默认 `auto` 会回退 patch。真实 `import-pr` 的 fetch 路径因此未成功实跑（patch 回退已实测）；`sync-push` 的 fetch 与推送已由 lead 在真实 GitHub 上实跑成功（快进 3 个提交 `88bf106 → 40db882`、扫描通过，触发 run `52337594997` success）。
 2. **`eco verify` 测试发现范围**：当前只运行 `tools/eco/test/*.test.mjs`，未包含 `tools/eco/github/test/*.test.mjs`；自测需单独命令（零额外依赖，可让 eco-cli 后续把发现范围扩到 `tools/eco/**/test`）。
 3. **import-pr 只导入 open PR**；conflict/closed 真实分支未测；GitHub 上的原 PR 不会被自动关闭/标记 merged（所有者手动处理）；`patch` 回退生成本地新提交（作者 `moku-github-import`），与 GitHub head SHA 不同。
 4. **本地 Forge main 与本地工作树可能不同步**：本轮 Forge `moku/ecosystem` 的 `main=6e72100`（含合并提交 `f39114c`），本地工作树随后已 ff 到 `6e72100`；`sync-push` 只镜像本地 `main`，同步前需确保本地 `main` 已包含 Forge main 的合并提交（否则 GitHub 会缺少本地合并内容）。

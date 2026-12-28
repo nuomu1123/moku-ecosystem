@@ -5,20 +5,32 @@
   "kind": "connector",
   "layer": "external",
   "owner": "lead",
-  "stability": "experimental",
+  "stability": "beta",
   "home": {
     "kind": "repo-path",
-    "value": "tools/eco"
+    "value": "tools/eco/github"
   },
-  "summary": "GitHub 成员接入桥：本地 Forge main → GitHub main 的仅快进同步、外部 PR 导入与 GitHub Actions 入口（架构 §7 规划的 tools/eco/github）。",
+  "summary": "GitHub 成员接入桥（已落地）：本地 Forge main → GitHub main 仅快进同步、GitHub PR 导入本地评审、Actions 入口与同步状态查询。",
   "interfaces": [
     {
       "type": "cli",
-      "name": "按架构 §7 规划的同步/导入脚本（如 github/sync-push.mjs）"
+      "name": "sync-push.mjs（快进推送、--dry-run、--run-verify、--json）",
+      "entry": "node tools/eco/github/sync-push.mjs"
+    },
+    {
+      "type": "cli",
+      "name": "import-pr.mjs（GitHub PR → lead fork 分支 → 本地 Forge PR，不自动合并）",
+      "entry": "node tools/eco/github/import-pr.mjs <n>"
+    },
+    {
+      "type": "cli",
+      "name": "status.mjs（认证/可达性/本地与 GitHub main 差异）",
+      "entry": "node tools/eco/github/status.mjs"
     },
     {
       "type": "remote",
-      "name": "GitHub Actions / 外部 PR 导入入口（按架构 §7 规划）"
+      "name": "GitHub Actions eco-verify（.github/workflows/eco-verify.yml）",
+      "entry": "pull_request / push main"
     }
   ],
   "contracts": [
@@ -31,10 +43,19 @@
   ],
   "permissions": {
     "tier": "external",
-    "notes": "若落地会调用 git/gh 与 GitHub API；仅公地内容可外推，凭据只从环境变量或本机受管文件读取。本卡按架构 §7 登记，当前尚未观测到实现文件。"
+    "notes": "调用 git、gh 与 GitHub API；仅公地 ecosystem 内容可外推；gh 令牌仅经子进程 env 注入，不落盘、不打印；非快进一律拒绝，不支持 --force。"
   },
-  "verifiedWith": [],
-  "contribute": "并行建设中：实现落点 tools/eco/github（moku/ecosystem 公地，fork → eco verify → PR → 非作者评审 → 所有者合并）；落地后请更新本卡 home、interfaces 与 notes。",
+  "verifiedWith": [
+    {
+      "node": "24.22.2",
+      "note": "sync-push --dry-run → sync-push 真实快进 3 个提交至 GitHub 40db882（2026-12-29）；GitHub Actions push/main run 52337594997 success"
+    },
+    {
+      "node": "24.22.2",
+      "note": "import-pr 真实导入 GitHub 公开 PR #1 → 本地 Gitea PR #2（来源/原作者/说明齐全，未自动合并；测试后已清理）；github 单测 8/8"
+    }
+  ],
+  "contribute": "实现位于 tools/eco/github（moku/ecosystem 公地）。改动走 fork → eco verify → PR → 非作者评审 → 所有者合并；.github/ 属受保护路径，需所有者批准。",
   "related": [
     "tool.eco-cli",
     "forge.gitea",
@@ -47,9 +68,10 @@
     "sync",
     "external"
   ],
-  "notes": "并行建设中：截至 2026-12-29 tools/eco/github 尚未出现（tools/eco 当时只有 bin/、forge/、src/、registry/ 与 test/）。home 暂指父目录 tools/eco；接口以 docs/ARCHITECTURE.md §7 为契约，落地后务必更新本卡。",
+  "notes": "已落地并通过真实外推（GitHub main = 40db882）与 PR 导入冒烟。GitHub 是公开投影，不是全量真源；根工作区 moku/workbench 不外推。git 直连 GitHub 偶发出口重置时 import-pr 自动回退 patch。",
   "sources": [
-    "docs/ARCHITECTURE.md §7 → sync-push.mjs / 外部 PR 导入 / eco gh / GitHub Actions",
-    "ecosystem/tools/eco 目录观测：bin/、forge/、src/、registry/、test/；无 github/（2026-12-29）"
+    "tools/eco/github/{sync-push,import-pr,status}.mjs 与 README.md",
+    "docs/evidence/github-01-report.md；docs/GITHUB.md",
+    "GitHub Actions run 52337594997（push 40db882，success）；run 52337049562（v7 预验，success）"
   ]
 }
