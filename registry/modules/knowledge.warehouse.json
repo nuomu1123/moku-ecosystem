@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "knowledge.warehouse",
+  "name": "墨库 warehouse（知识真源）",
+  "kind": "knowledge",
+  "layer": "data",
+  "owner": "nuomu",
+  "stability": "stable",
+  "home": {
+    "kind": "workspace-path",
+    "value": "warehouse"
+  },
+  "summary": "墨库知识真源：一条知识一个文件（items/<ID>.md）、独立 git；配 cold/sets/views 与派生索引，是所有数字资产的唯一真源。",
+  "interfaces": [
+    {
+      "type": "files",
+      "name": "知识条目 items/<ID>.md（一条一文件，普通 UTF-8 文本）",
+      "entry": "warehouse/items"
+    },
+    {
+      "type": "files",
+      "name": "真源目录：README/SCHEMA/索引/侧车账本",
+      "entry": "warehouse"
+    },
+    {
+      "type": "git",
+      "name": "warehouse 独立 git 仓库",
+      "entry": "warehouse/.git"
+    }
+  ],
+  "contracts": [
+    "warehouse/README.md",
+    "warehouse/SCHEMA.md",
+    "AGENTS.md §3.0（真源层与三接口）"
+  ],
+  "capabilities": [
+    "一条知识一个文件的真源存储（items/<ID>.md）",
+    "冷库 cold/、集合 sets/、视图 views/ 与派生索引 index.jsonl",
+    "统计/编辑/召回/回执等侧车账本（_stats.jsonl、_edits.jsonl 等）"
+  ],
+  "permissions": {
+    "tier": "data",
+    "notes": "真实知识数据只在本机（宪章 §2.2），不进 moku/ecosystem 或公开镜像。程序层 tools/whd 可整体删除而不损真源（AGENTS.md §3.0）。"
+  },
+  "verifiedWith": [],
+  "contribute": "改本卡：编辑 registry/modules/knowledge.warehouse.json 走 moku/ecosystem PR。知识条目通过 whd 三接口（MCP / HTTP 8720 / CLI）读写，不直接爬目录；真源变更由所有者把关。",
+  "related": [
+    "service.whd",
+    "tool.web-ingest",
+    "plugin.dsh-memory"
+  ],
+  "tags": [
+    "knowledge",
+    "truth-source",
+    "warehouse",
+    "data"
+  ],
+  "notes": "本次只读观测目录与 README/SCHEMA 存在，未读取全部条目；知识条目数量随使用变化（AGENTS.md §3.2），故不把条数当作稳定事实。",
+  "sources": [
+    "warehouse/ 目录观测：items、cold、sets、views、index.jsonl、_stats.jsonl、SCHEMA.md、README.md 等（2026-12-29）",
+    "AGENTS.md §3.0（真源层）；CONSTITUTION.md §2.2（数据主权）",
+    "eco status --json → warehouse ok=true, count=2780（active 653 / archived 2127，2026-12-29 观测，数量会变）"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.b2-readonly-firewall",
+  "name": "B2 只读观察工具防火墙（b2-readonly-firewall）",
+  "kind": "plugin",
+  "layer": "host",
+  "owner": "lead",
+  "stability": "experimental",
+  "home": {
+    "kind": "workspace-path",
+    "value": "plugins/b2-readonly-firewall"
+  },
+  "summary": "Host-only bundle：为 DS Bot 的 read-only 会话提供宿主侧工具白名单与工作区收敛限制（当前未在 desktop profile 启用）。",
+  "interfaces": [
+    {
+      "type": "package",
+      "name": "b2-readonly-firewall@0.6.0（dsh.bundle.patch=./cordis.patch.yml）"
+    }
+  ],
+  "contracts": [
+    "plugins/b2-readonly-firewall/README.md",
+    "plugins/b2-readonly-firewall/package.json"
+  ],
+  "capabilities": [
+    "给 DS Bot read-only（仅可查看）会话提供宿主侧工具白名单",
+    "按工作区收敛工具可触达范围",
+    "作为 DSH Host-only bundle 运行"
+  ],
+  "permissions": {
+    "tier": "trusted-worker",
+    "notes": "Host-only bundle，若挂载则运行在 DSH 宿主进程内做工具白名单/工作区限制；本机 desktop profile 的 bundles 未包含它（2026-12-29 观测），当前未启用。"
+  },
+  "verifiedWith": [],
+  "contribute": "改 plugins/b2-readonly-firewall/（moku/workbench 公地：fork → eco verify → PR → 非作者评审 → 所有者合并）；启用前先补兼容测试并更新本卡。",
+  "related": [
+    "host.dsh",
+    "team.dsbot"
+  ],
+  "tags": [
+    "firewall",
+    "readonly",
+    "dsbot",
+    "dsh-plugin",
+    "unmounted"
+  ],
+  "notes": "未启用：desktop profile 的 dsh.profile.bundles 不含 b2-readonly-firewall；其包名无 @local 前缀（package.json name=b2-readonly-firewall）。是否在其他 profile/部署使用未核实。",
+  "sources": [
+    "plugins/b2-readonly-firewall/README.md → Host-only bundle 行为（为 DS Bot read-only 会话提供宿主侧工具白名单）",
+    "plugins/b2-readonly-firewall/package.json → version 0.6.0，name=b2-readonly-firewall，dsh.bundle.patch",
+    "C:/Users/nuomu/.dsh/profiles/desktop/package.json → dsh.profile.bundles 无此项（2026-12-29 观测）"
+  ]
+}

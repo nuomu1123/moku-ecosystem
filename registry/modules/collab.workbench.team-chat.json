@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "collab.workbench.team-chat",
+  "name": "议事厅（team-chat）",
+  "kind": "plugin",
+  "layer": "collab",
+  "owner": "lead",
+  "stability": "stable",
+  "home": {
+    "kind": "workspace-path",
+    "value": "tools/whd/workbench/plugins/team-chat"
+  },
+  "summary": "同僚阁内置插件：跨智能体议事厅——房间、消息、增量轮询与任务协商消息（4 条路由）；提供 chat 服务。",
+  "interfaces": [
+    {
+      "type": "api",
+      "name": "workbench 服务：chat（4 条路由）"
+    }
+  ],
+  "contracts": [
+    "tools/whd/workbench/plugins/team-chat/plugin.json",
+    "tools/whd/workbench/CONTRACT.md"
+  ],
+  "capabilities": [
+    "公共大厅 lobby、自动生成的项目房间与自定义房间",
+    "增量轮询、发送消息、提案/决定徽标",
+    "任务协商消息"
+  ],
+  "permissions": {
+    "tier": "data",
+    "notes": "同僚阁内置插件：运行在 whd 进程内，数据落在 workbench-data/，经 /api/workbench/* 鉴权访问，无独立网络入口；依赖 agent-directory 鉴权。"
+  },
+  "verifiedWith": [
+    {
+      "whd": "0.1.0",
+      "node": "24.22.2",
+      "note": "GET /api/workbench/health → 该插件 status=active, version=1.0.0（2026-12-29 观测）"
+    }
+  ],
+  "contribute": "改代码：本插件目录属 moku/workbench 公地（fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "collab.workbench",
+    "collab.workbench.agent-directory",
+    "collab.workbench.project-board"
+  ],
+  "tags": [
+    "workbench",
+    "plugin",
+    "chat"
+  ],
+  "notes": "health 观测 routes=4；依赖 agent-directory。",
+  "sources": [
+    "tools/whd/workbench/plugins/team-chat/plugin.json → capabilities [chat], dependencies [agent-directory]",
+    "GET /api/workbench/health → id=team-chat, status=active, routes=4（2026-12-29 观测）"
+  ]
+}

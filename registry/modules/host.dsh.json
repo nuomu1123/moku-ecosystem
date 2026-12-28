@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "host.dsh",
+  "name": "DeepSeek Harness（DSH）0.4.0-rc.1",
+  "kind": "host",
+  "layer": "host",
+  "owner": "lead",
+  "stability": "beta",
+  "home": {
+    "kind": "upstream",
+    "value": "@deepseek-ai/dsh@0.4.0-rc.1"
+  },
+  "summary": "DeepSeek Harness 宿主：承载 desktop profile（bundles/patch）、插件、技能、MCP、会话与 Web GUI（127.0.0.1:59567）。",
+  "interfaces": [
+    {
+      "type": "http",
+      "name": "Web GUI",
+      "entry": "http://127.0.0.1:59567"
+    },
+    {
+      "type": "files",
+      "name": "desktop profile（package.json 的 dsh.profile.bundles 与 cordis.patch.yml）",
+      "entry": "C:/Users/nuomu/.dsh/profiles/desktop"
+    },
+    {
+      "type": "package",
+      "name": "@deepseek-ai/dsh@0.4.0-rc.1（profile 内 bundle 依赖版本）"
+    }
+  ],
+  "contracts": [
+    "docs/ARCHITECTURE.md §1（四层 + 一个接缝）",
+    "C:/Users/nuomu/.dsh/profiles/desktop/package.json（dsh.profile.bundles 契约）",
+    "tools/dsb-mod/README.md（宿主版本观测与模块兼容）"
+  ],
+  "capabilities": [
+    "承载 profile / 插件 bundle / 技能 / MCP / 会话",
+    "desktop profile 的 bundles + cordis.patch.yml 两层组合",
+    "本机 Web GUI 127.0.0.1:59567（当前会话所在）"
+  ],
+  "permissions": {
+    "tier": "trusted-worker",
+    "notes": "宿主进程运行已安装插件；dsb-mod status 观测 desktop profile 有 37 个 bundles、1 个 DS Bot。上游审批与操作系统边界仍是最终防线（宪章 §6.4）。"
+  },
+  "verifiedWith": [
+    {
+      "dsh": "0.4.0-rc.1",
+      "dsBot": "0.5.0-alpha.1",
+      "node": "24.22.2",
+      "note": "dsb-mod status 观测；Node 版本来自 node --version"
+    }
+  ],
+  "contribute": "宿主由上游维护，不在本生态 fork 内核；扩展走官方 bundle / profile / 插件 / MCP 面。改本卡：编辑 registry/modules/host.dsh.json，走 moku/ecosystem 的 fork → eco verify → PR → 非作者评审 → 所有者合并。",
+  "related": [
+    "team.dsbot",
+    "tool.dsb-mod",
+    "plugin.dsh-memory",
+    "plugin.agent-mode-return",
+    "plugin.dsh-handoff-lite",
+    "plugin.dsh-collect-basket",
+    "plugin.dsh-basket-dock",
+    "plugin.dsh-budget-gauge",
+    "plugin.dsh-pkg-guard"
+  ],
+  "tags": [
+    "host",
+    "dsh",
+    "runtime"
+  ],
+  "notes": "版本来源：desktop profile package.json 中 @deepseek-ai/dsh-* 均为 0.4.0-rc.1，且 dsb-mod status 输出“观测版本: @deepseek-ai/dsh@0.4.0-rc.1, ds-bot@0.5.0-alpha.1”。本次未深入读取 app.asar 大文件。",
+  "sources": [
+    "node tools/dsb-mod/bin/dsb-mod.mjs status --root D:/dsh-workspace → DSH 0.4.0-rc.1 / ds-bot 0.5.0-alpha.1 / profile bundles: 37",
+    "C:/Users/nuomu/.dsh/profiles/desktop/package.json → dsh.profile.bundles 共 37 项",
+    "C:/Users/nuomu/.dsh/profiles/desktop/cordis.yml → 空入口列表，树由 bundles + cordis.patch.yml 组合",
+    "探测 127.0.0.1:59567 可连（2026-12-29）"
+  ]
+}

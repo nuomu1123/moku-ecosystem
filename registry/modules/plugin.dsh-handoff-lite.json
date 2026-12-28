@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.dsh-handoff-lite",
+  "name": "交接本（dsh-handoff-lite）",
+  "kind": "plugin",
+  "layer": "host",
+  "owner": "lead",
+  "stability": "beta",
+  "home": {
+    "kind": "workspace-path",
+    "value": "plugins/dsh-handoff-lite"
+  },
+  "summary": "每轮结束把请求/结论与 0–3 条带来源的写回候选记进 ~/.dsh/handoff-lite/，下个同工作区会话自动带回；不自动写记忆，须用户确认。",
+  "interfaces": [
+    {
+      "type": "files",
+      "name": "交接本（每工作区一个 JSON）",
+      "entry": "C:/Users/nuomu/.dsh/handoff-lite/<workspace-slug>.json"
+    },
+    {
+      "type": "tool",
+      "name": "handoff_settle(action: status|accept|discard)——写回候选须用户确认后才入库"
+    },
+    {
+      "type": "package",
+      "name": "@local/dsh-handoff-lite@0.1.0（dsh.bundle.patch=./cordis.patch.yml）"
+    }
+  ],
+  "contracts": [
+    "plugins/dsh-handoff-lite/README.md",
+    "plugins/dsh-handoff-lite/package.json"
+  ],
+  "capabilities": [
+    "turn/end 时启发式抽取请求/结论与 0–3 条带来源的写回候选（不打模型）",
+    "同一工作区新会话自动带回上次交接",
+    "通过 handoff_settle 工具让用户确认后才写入项目记忆，可丢弃候选"
+  ],
+  "permissions": {
+    "tier": "trusted-worker",
+    "notes": "读写 C:/Users/nuomu/.dsh/handoff-lite/；挂 turn/end 钩子；不自动写记忆、不调用模型、不联网；秘密只写变量名。"
+  },
+  "verifiedWith": [
+    {
+      "dsh": "0.4.0-rc.1",
+      "note": "仅在 desktop profile 观测到已挂载（dsh.profile.bundles）；未做本轮功能回归（2026-12-29）"
+    }
+  ],
+  "contribute": "改 plugins/dsh-handoff-lite/（moku/workbench 公地：fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "host.dsh",
+    "plugin.dsh-memory"
+  ],
+  "tags": [
+    "memory",
+    "handoff",
+    "dsh-plugin"
+  ],
+  "notes": "desktop profile 的 dsh.profile.bundles 含 @local/dsh-handoff-lite；交接本在会话中的实际启用效果本次未单独回归。",
+  "sources": [
+    "plugins/dsh-handoff-lite/README.md → turn/end 抽取、~/.dsh/handoff-lite/<workspace-slug>.json、下会话带回",
+    "C:/Users/nuomu/.dsh/profiles/desktop/package.json → dsh.profile.bundles 含 @local/dsh-handoff-lite（link 源为本目录）",
+    "AGENTS.md §5（自动回想与交接本：handoff_settle 须用户确认）"
+  ]
+}

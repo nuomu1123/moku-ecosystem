@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "tool.dsb-mod",
+  "name": "dsb-mod（模块治理薄层）",
+  "kind": "tool",
+  "layer": "tool",
+  "owner": "lead",
+  "stability": "beta",
+  "home": {
+    "kind": "workspace-path",
+    "value": "tools/dsb-mod"
+  },
+  "summary": "本地 DS Bot / DSH 模块治理薄层 0.1.1：只读校验/观测 module.json 清单、兼容窗口与官方扩展通道路线（validate/status/plan）；不重写插件内核。",
+  "interfaces": [
+    {
+      "type": "cli",
+      "name": "dsb-mod validate | status | plan",
+      "entry": "node tools/dsb-mod/bin/dsb-mod.mjs <command> --root D:/dsh-workspace"
+    },
+    {
+      "type": "files",
+      "name": "模块清单与 schema（例：plugins/dsh-agent-mode-return/module.json）",
+      "entry": "tools/dsb-mod/schema/module.schema.json"
+    }
+  ],
+  "contracts": [
+    "tools/dsb-mod/README.md",
+    "tools/dsb-mod/schema/module.schema.json"
+  ],
+  "capabilities": [
+    "validate：静态校验 module.json、路径封闭、bundle 名字/版本/patch 一致性、最低执行等级、拒绝秘密字面量",
+    "status：只读观测 DSH_HOME 的 desktop profile 与 DS Bot 状态；仅观测到的精确版本对在 compat.verified 中才标已验证",
+    "plan：按目标打印官方通道、审批级别、验证读回与回滚步骤（只打印，不执行）"
+  ],
+  "permissions": {
+    "tier": "read-only",
+    "notes": "只读：不 import 模块代码、不执行模板脚本；读 DSH_HOME profile、DS Bot state.json 与 module.json；会解析 app.asar 头部读取 DSH_INSTALL_DIR（不解包）。状态不是授权或健康证明。"
+  },
+  "verifiedWith": [
+    {
+      "dsh": "0.4.0-rc.1",
+      "dsBot": "0.5.0-alpha.1",
+      "node": "24.22.2",
+      "note": "实测 node tools/dsb-mod/bin/dsb-mod.mjs status --root D:/dsh-workspace 成功并报 ws.agent-mode-return 已观测版本在 verified 中"
+    }
+  ],
+  "contribute": "改代码：tools/dsb-mod/（moku/workbench 公地，保持只读与零依赖；fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "host.dsh",
+    "team.dsbot",
+    "plugin.agent-mode-return"
+  ],
+  "tags": [
+    "governance",
+    "module",
+    "compat",
+    "dsh",
+    "dsbot"
+  ],
+  "notes": "package.json 标 engines node>=22；本机 Node 24.22.2。package name 为 @local/dsb-mod，版本 0.1.1。",
+  "sources": [
+    "tools/dsb-mod/package.json → @local/dsb-mod 0.1.1, bin dsb-mod → ./bin/dsb-mod.mjs, engines node>=22",
+    "tools/dsb-mod/README.md → validate/status/plan 说明与命令示例",
+    "实测 node tools/dsb-mod/bin/dsb-mod.mjs status --root D:/dsh-workspace → DSH 0.4.0-rc.1 / ds-bot 0.5.0-alpha.1，profile bundles 37（2026-12-29）"
+  ]
+}

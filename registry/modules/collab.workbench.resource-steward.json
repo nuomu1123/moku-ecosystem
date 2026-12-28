@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "collab.workbench.resource-steward",
+  "name": "资源与能力总管（resource-steward）",
+  "kind": "plugin",
+  "layer": "collab",
+  "owner": "lead",
+  "stability": "stable",
+  "home": {
+    "kind": "workspace-path",
+    "value": "tools/whd/workbench/plugins/resource-steward"
+  },
+  "summary": "同僚阁内置插件：智能体申请工作区或能力，人类/管理员审批；批准后分配独立目录或授予权限（5 条路由）。",
+  "interfaces": [
+    {
+      "type": "api",
+      "name": "workbench 服务：steward（requests / allocations，5 条路由）"
+    }
+  ],
+  "contracts": [
+    "tools/whd/workbench/plugins/resource-steward/plugin.json",
+    "tools/whd/workbench/CONTRACT.md"
+  ],
+  "capabilities": [
+    "智能体提交工作区或能力申请",
+    "人类/管理员审批（申请者不能自批）",
+    "批准后分配独立目录或授予权限"
+  ],
+  "permissions": {
+    "tier": "data",
+    "notes": "同僚阁内置插件：运行在 whd 进程内，数据落在 workbench-data/，经 /api/workbench/* 鉴权访问，无独立网络入口；依赖 agent-directory 鉴权。"
+  },
+  "verifiedWith": [
+    {
+      "whd": "0.1.0",
+      "node": "24.22.2",
+      "note": "GET /api/workbench/health → 该插件 status=active, version=1.0.0（2026-12-29 观测）"
+    }
+  ],
+  "contribute": "改代码：本插件目录属 moku/workbench 公地（fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "collab.workbench",
+    "collab.workbench.agent-directory"
+  ],
+  "tags": [
+    "workbench",
+    "plugin",
+    "resources",
+    "approval"
+  ],
+  "notes": "health 观测 routes=5；依赖 agent-directory。",
+  "sources": [
+    "tools/whd/workbench/plugins/resource-steward/plugin.json → capabilities [requests, allocations]",
+    "GET /api/workbench/health → id=resource-steward, status=active, routes=5（2026-12-29 观测）"
+  ]
+}

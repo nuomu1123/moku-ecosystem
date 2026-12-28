@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.dsh-memory-minimal",
+  "name": "最小记忆/澄清骨架（dsh-memory-minimal）",
+  "kind": "plugin",
+  "layer": "host",
+  "owner": "lead",
+  "stability": "experimental",
+  "home": {
+    "kind": "workspace-path",
+    "value": "plugins/dsh-memory-minimal"
+  },
+  "summary": "最小、可安装、可验证的 DSH 记忆/澄清插件骨架：memory_ping 探测工具 + 纯规则 /clarify 澄清（最多 3 个封闭问题）。",
+  "interfaces": [
+    {
+      "type": "tool",
+      "name": "memory_ping（无参数探测工具）"
+    },
+    {
+      "type": "ui",
+      "name": "输入框上方【澄清】入口与 /clarify"
+    },
+    {
+      "type": "package",
+      "name": "dsh-memory-minimal@0.2.0（main=./lib/index.js，dsh.bundle.patch + dsh.client）"
+    }
+  ],
+  "contracts": [
+    "plugins/dsh-memory-minimal/README.md",
+    "plugins/dsh-memory-minimal/package.json"
+  ],
+  "capabilities": [
+    "memory_ping：无参数探测工具，验证插件可加载",
+    "纯规则 /clarify：检测模糊提示词并最多提出 3 个封闭问题",
+    "输入框上方的【澄清】入口（dsh.client 注入）"
+  ],
+  "permissions": {
+    "tier": "trusted-worker",
+    "notes": "若挂载会运行在宿主/客户端；本机 desktop profile 的 dsh.profile.bundles 未包含它（2026-12-29 观测），当前未启用。"
+  },
+  "verifiedWith": [],
+  "contribute": "改 plugins/dsh-memory-minimal/（moku/workbench 公地：fork → eco verify → PR → 非作者评审 → 所有者合并）；启用前先补兼容测试并更新本卡。",
+  "related": [
+    "host.dsh",
+    "plugin.dsh-memory"
+  ],
+  "tags": [
+    "memory",
+    "clarify",
+    "dsh-plugin",
+    "unmounted"
+  ],
+  "notes": "未启用：desktop profile 的 dsh.profile.bundles 不含它；在 plugins/ 下作为可安装骨架保留，未做本轮兼容回归。",
+  "sources": [
+    "plugins/dsh-memory-minimal/README.md → 能力清单（memory_ping、/clarify 与【澄清】入口）",
+    "plugins/dsh-memory-minimal/package.json → version 0.2.0，dsh.bundle.patch 与 dsh.client",
+    "C:/Users/nuomu/.dsh/profiles/desktop/package.json → dsh.profile.bundles 无此项（2026-12-29 观测）"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "index.registry",
+  "name": "墨库生态登记表（registry + MAP）",
+  "kind": "index",
+  "layer": "tool",
+  "owner": "lead",
+  "stability": "beta",
+  "home": {
+    "kind": "repo-path",
+    "value": "tools/eco/registry"
+  },
+  "summary": "模块登记与生态地图：一条模块一张卡（registry/modules/<id>.json），schema 驱动校验，生成确定性 index.json 与 MAP.md。",
+  "interfaces": [
+    {
+      "type": "cli",
+      "name": "build.mjs：校验并生成 registry/index.json 与 MAP.md",
+      "entry": "node tools/eco/registry/build.mjs [--root <仓库根>] [--workspace <工作区根>] [--allow-missing] [--json]"
+    },
+    {
+      "type": "cli",
+      "name": "validate.mjs：登记卡与生成物校验（eco verify 的 registry 检查调用它）",
+      "entry": "node tools/eco/registry/validate.mjs --root <仓库根> [--json]"
+    },
+    {
+      "type": "files",
+      "name": "数据：登记卡 registry/modules/*.json；schema registry/schema.json；生成物 registry/index.json 与 MAP.md",
+      "entry": "registry/"
+    }
+  ],
+  "contracts": [
+    "registry/schema.json（登记卡 JSON Schema，也是 MAP 图例的单一来源）",
+    "registry/README.md（字段解释、新增/修改流程、命令）",
+    "docs/ARCHITECTURE.md §8（模块登记与发现）"
+  ],
+  "capabilities": [
+    "一条模块一张卡的登记（JSON Schema draft 2020-12 子集解释校验）",
+    "校验 id 唯一、文件名一致、related 引用存在、home 本地路径存在（防穿越）、无秘密、生成物新鲜度",
+    "确定性生成 registry/index.json 与按层分组的 MAP.md（无时间戳，同输入同字节）",
+    "--json 输出 {ok, errors, warnings, count}，退出码 0/1，供 eco verify 调用"
+  ],
+  "permissions": {
+    "tier": "data",
+    "notes": "build 仅写 registry/index.json 与 MAP.md；validate 只读（读卡片、schema、生成物与工作区路径元数据）；不联网、不执行卡片内容；秘密扫描只报告规则与字段，不回显秘密。"
+  },
+  "verifiedWith": [
+    {
+      "node": "24.22.2",
+      "note": "node --test ecosystem/tools/eco/registry/test/*.test.mjs 全部通过（实测数字见 docs/evidence/registry-01-report.md）"
+    }
+  ],
+  "contribute": "新增/修改成员：在 registry/modules/ 加或改 <id>.json → node tools/eco/registry/build.mjs → node tools/eco/registry/validate.mjs → eco verify → 提 PR。registry/schema.json 属宪章 §5 受保护路径，修改需所有者批准。字段见 registry/README.md。",
+  "related": [
+    "commons.ecosystem",
+    "tool.eco-cli",
+    "host.dsh",
+    "service.whd"
+  ],
+  "tags": [
+    "registry",
+    "index",
+    "schema",
+    "map"
+  ],
+  "notes": "本卡对应的实现由本轮 registry 队友交付；改 schema.json 属受保护路径（需所有者批准）。",
+  "sources": [
+    "registry/schema.json；tools/eco/registry/lib/registry.mjs、lib/schema-lite.mjs、lib/secrets.mjs",
+    "tools/eco/registry/test/*.test.mjs（build / validate / map / schema 四组）",
+    "tools/eco/src/verify/index.mjs 第 150–160 行：eco verify 调用 tools/eco/registry/validate.mjs --root <root>"
+  ]
+}

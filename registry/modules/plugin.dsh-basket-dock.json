@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.dsh-basket-dock",
+  "name": "小筐停靠 UI（dsh-basket-dock）",
+  "kind": "plugin",
+  "layer": "host",
+  "owner": "lead",
+  "stability": "beta",
+  "home": {
+    "kind": "workspace-path",
+    "value": "plugins/dsh-basket-dock"
+  },
+  "summary": "DSH 对话输入区右侧的「小筐 N」药丸按钮：实时显示当前对话收录数量，点击展开可滚动浮层查看最近条目。",
+  "interfaces": [
+    {
+      "type": "ui",
+      "name": "对话输入区右侧「小筐 N」按钮 + 可滚动浮层"
+    },
+    {
+      "type": "package",
+      "name": "@local/dsh-basket-dock@0.1.0（dsh.bundle.patch + dsh.client.immediately=true）"
+    }
+  ],
+  "contracts": [
+    "plugins/dsh-basket-dock/README.md",
+    "plugins/dsh-basket-dock/package.json"
+  ],
+  "capabilities": [
+    "在输入区旁显示「小筐 N」药丸按钮",
+    "点击展开浮层查看最近收录条目",
+    "读取同源小筐 API，不自行存数据"
+  ],
+  "permissions": {
+    "tier": "trusted-worker",
+    "notes": "DSH client 插件（渲染进程，dsh.client.platform=web、immediately=true）；只读同源小筐数据；不联网、无秘密。"
+  },
+  "verifiedWith": [
+    {
+      "dsh": "0.4.0-rc.1",
+      "note": "仅在 desktop profile 观测到已挂载（dsh.profile.bundles）；未做本轮功能回归（2026-12-29）"
+    }
+  ],
+  "contribute": "改 plugins/dsh-basket-dock/（moku/workbench 公地：fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "host.dsh",
+    "plugin.dsh-collect-basket"
+  ],
+  "tags": [
+    "ui",
+    "basket",
+    "dsh-plugin"
+  ],
+  "notes": "desktop profile 的 dsh.profile.bundles 含 @local/dsh-basket-dock；依赖同僚小筐数据（由 plugin.dsh-collect-basket 提供）。",
+  "sources": [
+    "plugins/dsh-basket-dock/README.md → 行为与用途",
+    "plugins/dsh-basket-dock/package.json → @local/dsh-basket-dock 0.1.0，dsh.client.platform=web、immediately=true",
+    "C:/Users/nuomu/.dsh/profiles/desktop/package.json → dsh.profile.bundles 含 @local/dsh-basket-dock"
+  ]
+}

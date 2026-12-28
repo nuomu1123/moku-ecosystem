@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.agent-mode-return",
+  "name": "返回普通 Agent 按钮（@local/dsh-agent-mode-return）",
+  "kind": "plugin",
+  "layer": "host",
+  "owner": "lead",
+  "stability": "beta",
+  "home": {
+    "kind": "workspace-path",
+    "value": "plugins/dsh-agent-mode-return"
+  },
+  "summary": "在 DSH 插件态的 DS Bot 侧栏加「返回普通 Agent 模式」按钮；侧栏隐藏时退为左下角浮动胶囊，只补缺口、不 fork DS Bot。",
+  "interfaces": [
+    {
+      "type": "package",
+      "name": "@local/dsh-agent-mode-return@0.2.0（dsh.bundle.patch=./cordis.patch.yml）"
+    },
+    {
+      "type": "ui",
+      "name": "DS Bot 侧栏按钮 / 左下角浮动胶囊"
+    }
+  ],
+  "contracts": [
+    "plugins/dsh-agent-mode-return/module.json",
+    "plugins/dsh-agent-mode-return/README.md"
+  ],
+  "capabilities": [
+    "在 DS Bot 侧栏显示返回经典 Agent 模式的入口",
+    "侧栏隐藏时退化为左下角浮动胶囊",
+    "通过宿主命令 ds-bot.switch-surface 切回，不修改 DS Bot 本体"
+  ],
+  "permissions": {
+    "tier": "trusted-worker",
+    "notes": "module.json：仅运行在受信任 DSH 渲染器（dsh-renderer）；触碰 dsh.slots/locale/shortcuts 与若干 DOM/私有契约（dsh.shortcuts.registry.invoke、.bt-leftcol 等）；network 与 secrets 为空。审计清单不是沙箱。"
+  },
+  "verifiedWith": [
+    {
+      "dsh": "0.4.0-rc.1",
+      "dsBot": "0.5.0-alpha.1",
+      "note": "module.json compat.verified 含此组合；dsb-mod status 判定“已观测版本在 verified 中”（2026-12-29）"
+    }
+  ],
+  "contribute": "改 plugins/dsh-agent-mode-return/ 下的代码与 module.json（同步 compat/权限说明）；提 PR 走 moku/workbench 公地流程（fork → eco verify → 非作者评审 → 所有者合并）。改本卡走 moku/ecosystem PR。",
+  "related": [
+    "host.dsh",
+    "team.dsbot",
+    "tool.dsb-mod"
+  ],
+  "tags": [
+    "dsh-plugin",
+    "dsbot",
+    "ui",
+    "mode-switch"
+  ],
+  "notes": "已由 desktop profile 的 dsh.profile.bundles 挂载；dsb-mod 只做只读观测，不代表运行健康证明。",
+  "sources": [
+    "plugins/dsh-agent-mode-return/module.json → version 0.2.0；compat.verified 含 dsh 0.4.0-rc.1 + dsBot 0.5.0-alpha.1；permissions.tier=trusted-worker",
+    "node tools/dsb-mod/bin/dsb-mod.mjs status --root D:/dsh-workspace → ws.agent-mode-return@0.2.0“已观测版本在 verified 中”（2026-12-29）",
+    "C:/Users/nuomu/.dsh/profiles/desktop/package.json → dsh.profile.bundles 含 @local/dsh-agent-mode-return"
+  ]
+}

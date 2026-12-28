@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "tool.checkup",
+  "name": "项目体检（checkup）",
+  "kind": "tool",
+  "layer": "tool",
+  "owner": "lead",
+  "stability": "beta",
+  "home": {
+    "kind": "workspace-path",
+    "value": "tools/checkup"
+  },
+  "summary": "一条命令的项目体检：只读、零依赖检查真源、派生索引、站点、口径、定时任务、仓库与 whd 测试（A–G 七组）。",
+  "interfaces": [
+    {
+      "type": "cli",
+      "name": "checkup.mjs（--quick 跳过测试；--json 机器可读；--verbose 每项带 detail）",
+      "entry": "node tools/checkup/checkup.mjs [--quick|--json|--verbose]"
+    }
+  ],
+  "contracts": [
+    "tools/checkup/README.md"
+  ],
+  "capabilities": [
+    "A–G 七组检查：真源、派生、站点、口径、定时任务、仓库、whd 测试",
+    "退出码 0 = 无 fail（warn 不算失败），1 = 有 fail",
+    "--quick 秒级跳过测试；--json 机器可读；--verbose 每项带 detail"
+  ],
+  "permissions": {
+    "tier": "read-only",
+    "notes": "只读体检（含运行 whd 测试）；不修改真源；依赖本机站点与计划任务状态，读取全局 fetch 做 HTTP 探活。"
+  },
+  "verifiedWith": [],
+  "contribute": "改代码：tools/checkup/（moku/workbench 公地，fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "service.whd",
+    "knowledge.warehouse"
+  ],
+  "tags": [
+    "checkup",
+    "health",
+    "readonly"
+  ],
+  "notes": "本次未运行（全量约 1 分钟，且依赖站点/计划任务现状）；卡片依 README 与目录观测。",
+  "sources": [
+    "tools/checkup/README.md → 用法与 A–G 检查分组",
+    "tools/checkup/checkup.mjs 存在（2026-12-29 观测）"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.dsh-budget-gauge",
+  "name": "上下文预算秤（dsh-budget-gauge）",
+  "kind": "plugin",
+  "layer": "host",
+  "owner": "lead",
+  "stability": "beta",
+  "home": {
+    "kind": "workspace-path",
+    "value": "plugins/dsh-budget-gauge"
+  },
+  "summary": "只读工具 context_budget：向宿主 tokenMeter 询问下一请求预计用量、窗口百分比、按类别构成与最重的 3 条节点。",
+  "interfaces": [
+    {
+      "type": "tool",
+      "name": "context_budget（宿主工具）"
+    },
+    {
+      "type": "package",
+      "name": "@local/dsh-budget-gauge@0.1.0（dsh.bundle.patch=./cordis.patch.yml，main=./index.js）"
+    }
+  ],
+  "contracts": [
+    "plugins/dsh-budget-gauge/README.md",
+    "plugins/dsh-budget-gauge/package.json"
+  ],
+  "capabilities": [
+    "读取 tokenMeter.measure(session) 与 contextPressure(session)",
+    "输出已用/窗口/百分比、启发式构成与最重 3 条节点",
+    "不调用模型、不改会话内容"
+  ],
+  "permissions": {
+    "tier": "trusted-worker",
+    "notes": "宿主内只读：向宿主 tokenMeter 询问当前会话预算；不写数据、不联网、无秘密。"
+  },
+  "verifiedWith": [
+    {
+      "dsh": "0.4.0-rc.1",
+      "note": "观测到已挂载且当前会话工具面有 context_budget；未做本轮功能回归（2026-12-29）"
+    }
+  ],
+  "contribute": "改 plugins/dsh-budget-gauge/（moku/workbench 公地：fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "host.dsh"
+  ],
+  "tags": [
+    "context",
+    "budget",
+    "dsh-plugin",
+    "readonly"
+  ],
+  "notes": "desktop profile 的 dsh.profile.bundles 含 @local/dsh-budget-gauge。",
+  "sources": [
+    "plugins/dsh-budget-gauge/README.md → 数据源与输出",
+    "C:/Users/nuomu/.dsh/profiles/desktop/package.json → dsh.profile.bundles 含 @local/dsh-budget-gauge",
+    "当前会话工具面存在 context_budget（2026-12-29）"
+  ]
+}

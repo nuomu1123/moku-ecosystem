@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "team.dsbot",
+  "name": "DS Bot 0.5.0-alpha.1（Chief 团队）",
+  "kind": "team",
+  "layer": "team",
+  "owner": "lead",
+  "stability": "experimental",
+  "home": {
+    "kind": "upstream",
+    "value": "ds-bot@0.5.0-alpha.1"
+  },
+  "summary": "DS Bot 团队层：以 ds-bot bundle 挂在 DSH desktop profile；本机状态 1 个 Bot（Chief，Chief of Staff），lastSeenVersion 0.5.0-alpha.1。",
+  "interfaces": [
+    {
+      "type": "files",
+      "name": "团队状态与会话（不进 git）",
+      "entry": "C:/Users/nuomu/.dsh/bot/state.json"
+    },
+    {
+      "type": "package",
+      "name": "ds-bot@0.5.0-alpha.1（desktop profile 依赖 + bundle）"
+    },
+    {
+      "type": "ui",
+      "name": "DS Bot 界面（DSH 插件态；返回经典 Agent 模式的按钮由 plugin.agent-mode-return 提供）"
+    }
+  ],
+  "contracts": [
+    "plugins/dsh-agent-mode-return/module.json（compat.verified 版本对）",
+    "tools/dsb-mod/README.md（DS Bot 扩展面与兼容观测）"
+  ],
+  "capabilities": [
+    "Chief 团队：本机 1 个 Bot（Chief / Chief of Staff）",
+    "作为 ds-bot bundle 运行在 DSH desktop profile 内",
+    "团队状态、会话与用量库落在 ~/.dsh/bot/"
+  ],
+  "permissions": {
+    "tier": "trusted-worker",
+    "notes": "ds-bot bundle 运行在 DSH 宿主内；真实团队状态与会话在 C:/Users/nuomu/.dsh/bot（不进 git、不进公开镜像）。2026-12-29 观测 state.json：lastSeenVersion=0.5.0-alpha.1，plugins.enabled 为空、slotsSuspended=true。"
+  },
+  "verifiedWith": [
+    {
+      "dsh": "0.4.0-rc.1",
+      "dsBot": "0.5.0-alpha.1",
+      "note": "dsb-mod status 观测；state.json lastSeenVersion 一致（2026-12-29）"
+    }
+  ],
+  "contribute": "上游 DS Bot 不在此 fork；扩展走能力/连接器/Host SDK/插件。改本卡：编辑 registry/modules/team.dsbot.json 并走 moku/ecosystem PR（fork → eco verify → 非作者评审 → 所有者合并）。",
+  "related": [
+    "host.dsh",
+    "plugin.agent-mode-return",
+    "tool.dsb-mod",
+    "plugin.b2-readonly-firewall"
+  ],
+  "tags": [
+    "team",
+    "dsbot",
+    "chief"
+  ],
+  "notes": "上游版本号为 alpha（0.5.0-alpha.1），标 experimental；state.json 报告 plugins.enabled 为空且 slotsSuspended=true，不据此推断所有扩展不可用。",
+  "sources": [
+    "C:/Users/nuomu/.dsh/bot/state.json → version:1；1 个主 Bot（Chief / Chief of Staff）；lastSeenVersion 0.5.0-alpha.1；plugins.enabled {}（2026-12-29 观测）",
+    "C:/Users/nuomu/.dsh/profiles/desktop/package.json → ds-bot: 0.5.0-alpha.1，bundles 含 ds-bot",
+    "node tools/dsb-mod/bin/dsb-mod.mjs status --root D:/dsh-workspace → DS Bot: 1 个 Bot, lastSeen=0.5.0-alpha.1"
+  ]
+}

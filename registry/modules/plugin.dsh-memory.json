@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.dsh-memory",
+  "name": "dsh-memory（渐进式长期记忆，@jipika/dsh-memory）",
+  "kind": "plugin",
+  "layer": "host",
+  "owner": "lead",
+  "stability": "stable",
+  "home": {
+    "kind": "workspace-path",
+    "value": "plugins/dsh-memory"
+  },
+  "summary": "分片 Markdown 长期记忆插件：~/.dsh/memory/topics/ 正文 + 只注入片级地图；支持全局/项目两层、写保护钩子与设置面板。",
+  "interfaces": [
+    {
+      "type": "files",
+      "name": "热层记忆分片（片名/关键词地图随系统提示注入，正文按需读）",
+      "entry": "C:/Users/nuomu/.dsh/memory/topics/*.md"
+    },
+    {
+      "type": "ui",
+      "name": "DSH 设置面板：分片查看与编辑、每层开关、索引/全文注入切换"
+    },
+    {
+      "type": "package",
+      "name": "@jipika/dsh-memory@0.9.4（dsh.bundle.patch=./cordis.patch.yml）"
+    }
+  ],
+  "contracts": [
+    "plugins/dsh-memory/README.md",
+    "plugins/dsh-memory/package.json",
+    "plugins/dsh-memory/LOCAL-PATCH.md"
+  ],
+  "capabilities": [
+    "只注入片级地图（片名/关键词/条数/最新日期）的渐进式记忆",
+    "全局 + 项目两层与全局规则文件",
+    "写保护钩子（格式/秘密/历史校验）与写后审计日志",
+    "设置面板内查看与编辑，每层开关与索引/全文注入切换"
+  ],
+  "permissions": {
+    "tier": "trusted-worker",
+    "notes": "读写 C:/Users/nuomu/.dsh/memory/（热层记忆，独立 git）；挂载宿主原生工具管线做写前校验；不调用额外模型；秘密只写变量名。"
+  },
+  "verifiedWith": [
+    {
+      "dsh": "0.4.0-rc.1",
+      "note": "仅在 desktop profile 观测到已挂载且显式启用（cordis.patch.yml 中 disabled:false）；未做本轮功能回归（2026-12-29）"
+    }
+  ],
+  "contribute": "改 plugins/dsh-memory/（desktop profile 以 link 指向本目录）；属 moku/workbench 公地（fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "host.dsh",
+    "plugin.dsh-handoff-lite",
+    "service.whd"
+  ],
+  "tags": [
+    "memory",
+    "dsh-plugin",
+    "hot-layer"
+  ],
+  "notes": "2026-12-29 观测：desktop profile 的 dsh.profile.bundles 含 @jipika/dsh-memory；cordis.patch.yml 中 - id: dsh-memory 且 disabled: false。",
+  "sources": [
+    "C:/Users/nuomu/.dsh/profiles/desktop/package.json → @jipika/dsh-memory: link:D:/dsh-workspace/plugins/dsh-memory；dsh.profile.bundles 含 @jipika/dsh-memory",
+    "C:/Users/nuomu/.dsh/profiles/desktop/cordis.patch.yml 第 86 行起 → - id: dsh-memory，disabled: false",
+    "plugins/dsh-memory/package.json → @jipika/dsh-memory 0.9.4",
+    "AGENTS.md §3.1（热层注入角色）与系统提示词记忆地图（顶部注释）"
+  ]
+}

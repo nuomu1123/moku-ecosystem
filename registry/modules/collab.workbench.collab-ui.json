@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "collab.workbench.collab-ui",
+  "name": "同僚阁 · 协作 UI（collab-ui）",
+  "kind": "plugin",
+  "layer": "collab",
+  "owner": "lead",
+  "stability": "stable",
+  "home": {
+    "kind": "workspace-path",
+    "value": "tools/whd/workbench/plugins/collab-ui"
+  },
+  "summary": "同僚阁内置插件（协作 UI）：桌面插件界面——工作台、项目、任务、同僚、议事厅、申请与工坊；提供 ui:desk 能力。",
+  "interfaces": [
+    {
+      "type": "ui",
+      "name": "同僚阁桌面界面（ui:desk：工作台/项目/任务/同僚/议事厅/申请/工坊）",
+      "entry": "ui.html + ui.js + ui.css"
+    }
+  ],
+  "contracts": [
+    "tools/whd/workbench/plugins/collab-ui/plugin.json",
+    "tools/whd/workbench/CONTRACT.md"
+  ],
+  "capabilities": [
+    "同僚阁 /desk 协作界面（ui:desk）",
+    "依赖 agent-directory、project-board、team-chat、resource-steward"
+  ],
+  "permissions": {
+    "tier": "data",
+    "notes": "同僚阁内置插件：运行在 whd 进程内，数据落在 workbench-data/，经 /api/workbench/* 鉴权访问，无独立网络入口；依赖 agent-directory 鉴权。"
+  },
+  "verifiedWith": [
+    {
+      "whd": "0.1.0",
+      "node": "24.22.2",
+      "note": "GET /api/workbench/health → 该插件 status=active, version=1.0.0（2026-12-29 观测）"
+    }
+  ],
+  "contribute": "改代码：本插件目录属 moku/workbench 公地（fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "collab.workbench",
+    "collab.workbench.agent-directory",
+    "collab.workbench.project-board",
+    "collab.workbench.team-chat",
+    "collab.workbench.resource-steward"
+  ],
+  "tags": [
+    "workbench",
+    "plugin",
+    "ui"
+  ],
+  "notes": "health 观测 hasUi=true, routes=0, capabilities=[ui:desk]；入口文件为 ui.css / ui.html / ui.js。",
+  "sources": [
+    "tools/whd/workbench/plugins/collab-ui/plugin.json → ui.desk {css,html,js}, capabilities [ui:desk]",
+    "GET /api/workbench/health → id=collab-ui, status=active, hasUi=true（2026-12-29 观测）"
+  ]
+}

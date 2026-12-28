@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moku.local/registry/module.schema.json",
+  "title": "墨库生态模块登记卡（registry/modules/<id>.json）",
+  "description": "一条模块一张卡（一个 JSON 文件）。本文件既是登记卡的 Schema，也是 MAP.md 图例（x-layers / x-stability / x-location）的单一来源。校验器 tools/eco/registry/lib/schema-lite.mjs 直接解释本 Schema；不支持的约束关键词会被拒绝，避免 Schema 与校验行为悄悄分叉。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "kind",
+    "layer",
+    "owner",
+    "stability",
+    "home",
+    "summary",
+    "interfaces",
+    "contracts",
+    "capabilities",
+    "permissions",
+    "contribute",
+    "related",
+    "tags",
+    "sources"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "登记卡格式版本，目前恒为 1。"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)*$",
+      "description": "稳定、可读的模块 ID：小写字母、数字、点、横线；例如 host.dsh、collab.workbench.team-chat。禁路径穿越（不得含 / \\ ..）。必须与文件名 <id>.json 一致。"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "人读名称。"
+    },
+    "kind": {
+      "enum": [
+        "host",
+        "team",
+        "knowledge",
+        "collaboration",
+        "plugin",
+        "tool",
+        "service",
+        "connector",
+        "mirror",
+        "index"
+      ],
+      "description": "模块类别。"
+    },
+    "layer": {
+      "enum": [
+        "host",
+        "team",
+        "data",
+        "collab",
+        "forge",
+        "external",
+        "tool"
+      ],
+      "description": "所属生态层；MAP.md 按此顺序分组。"
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[a-z0-9][a-z0-9.-]*$",
+      "description": "负责的 agent id，或 lead / nuomu / community。"
+    },
+    "stability": {
+      "enum": [
+        "stable",
+        "beta",
+        "experimental",
+        "external"
+      ],
+      "description": "成熟度；不确定或未启用时宁写 experimental 并在 notes 说明。"
+    },
+    "home": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "workspace-path",
+            "repo-path",
+            "url",
+            "upstream"
+          ],
+          "description": "位置种类：workspace-path 相对工作区根，repo-path 相对 ecosystem 仓库根，url 为外部地址，upstream 为上游软件/包标识。"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "position 的值。workspace-path / repo-path 必须是正斜杠相对路径（禁止盘符、绝对路径、反斜杠、..）。"
+        }
+      },
+      "description": "模块本体在哪。"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 300,
+      "description": "一两句话说清它是什么、现在做什么。"
+    },
+    "interfaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "name"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "cli",
+              "http",
+              "mcp",
+              "files",
+              "ui",
+              "git",
+              "api",
+              "package",
+              "remote",
+              "tool"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "entry": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "description": "入口清单：CLI / HTTP / MCP / 文件 / UI / git / api / package / remote。"
+    },
+    "contracts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "description": "契约/文档/协议出处（路径、URL 或协议名）；描述性字段，不要求存在性。"
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "description": "它会做什么（人能看懂的能力点）。"
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tier",
+        "notes"
+      ],
+      "properties": {
+        "tier": {
+          "enum": [
+            "read-only",
+            "data",
+            "external",
+            "trusted-worker"
+          ],
+          "description": "权限分级（审计清单，不是沙箱，见宪章 §6.4）。"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "具体碰什么：读写目录、网络、宿主服务；秘密只写变量名。"
+        }
+      },
+      "description": "权限声明。"
+    },
+    "verifiedWith": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "dsh": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "dsBot": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "node": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "whd": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      },
+      "description": "实际观测/验证过的版本对；范围只是意图，不是证据。没有实测就留空数组并在 notes 说明。"
+    },
+    "contribute": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 400,
+      "description": "怎么改它、去哪提 PR（公地走 fork → eco verify → PR → 非作者评审 → 所有者合并）。"
+    },
+    "related": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)*$"
+      },
+      "description": "相关模块的 id 数组；引用必须存在于登记表内，且不能引用自身。"
+    },
+    "tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      },
+      "description": "小写检索标签。"
+    },
+    "notes": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "description": "可选的写实备注：启用状态、未就绪/并行建设中、已知限制。"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+      },
+      "description": "每个事实的出处：文件路径、命令或观测（不要写秘密）。"
+    }
+  },
+  "x-layerOrder": [
+    "host",
+    "team",
+    "data",
+    "collab",
+    "forge",
+    "external",
+    "tool"
+  ],
+  "x-layers": {
+    "host": {
+      "title": "宿主层",
+      "description": "运行插件、技能、MCP 与会话的宿主及本机增强环境。"
+    },
+    "team": {
+      "title": "团队层",
+      "description": "DS Bot 的 Chief 团队、实时能力与连接器。"
+    },
+    "data": {
+      "title": "数据层",
+      "description": "知识真源与检索服务（墨库 warehouse 与 whd）。"
+    },
+    "collab": {
+      "title": "协作层",
+      "description": "同僚身份、项目、任务、议事厅、资源申请与公地贡献流。"
+    },
+    "forge": {
+      "title": "同僚仓层",
+      "description": "本机 Moku Forge（Gitea）：仓库、fork、PR、评审与分支保护。"
+    },
+    "external": {
+      "title": "外部公地层",
+      "description": "互联网侧的公地镜像与接入（GitHub 镜像、外部 PR/Issue、桥接工具）。"
+    },
+    "tool": {
+      "title": "工具层",
+      "description": "可复用的工具、校验器与索引（含统一 CLI 与登记表本身）。"
+    }
+  },
+  "x-stability": {
+    "stable": "在用且契约稳定；破坏性改动需走评审。",
+    "beta": "可用，但接口或行为仍可能调整。",
+    "experimental": "试验、未就绪或未启用；引用前先看卡片 notes 并核实。",
+    "external": "由外部平台或上游维护，本生态只登记接入方式。"
+  },
+  "x-location": {
+    "workspace-path": "相对工作区根（本机默认 D:/dsh-workspace，可用 --workspace 或环境变量 ECO_WORKSPACE 指定）的路径；默认校验要求存在。",
+    "repo-path": "相对 ecosystem 仓库根（--root）的路径；默认校验要求存在。",
+    "url": "外部地址（http/https）；只校验格式，不校验可达性。",
+    "upstream": "上游软件或包的标识（如包名@版本）；不要求本机路径存在。"
+  }
+}

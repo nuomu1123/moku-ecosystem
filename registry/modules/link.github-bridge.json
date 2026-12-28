@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "link.github-bridge",
+  "name": "GitHub 成员接入桥（tools/eco/github）",
+  "kind": "connector",
+  "layer": "external",
+  "owner": "lead",
+  "stability": "experimental",
+  "home": {
+    "kind": "repo-path",
+    "value": "tools/eco"
+  },
+  "summary": "GitHub 成员接入桥：本地 Forge main → GitHub main 的仅快进同步、外部 PR 导入与 GitHub Actions 入口（架构 §7 规划的 tools/eco/github）。",
+  "interfaces": [
+    {
+      "type": "cli",
+      "name": "按架构 §7 规划的同步/导入脚本（如 github/sync-push.mjs）"
+    },
+    {
+      "type": "remote",
+      "name": "GitHub Actions / 外部 PR 导入入口（按架构 §7 规划）"
+    }
+  ],
+  "contracts": [
+    "docs/ARCHITECTURE.md §7（GitHub 成员资格、镜像同步与外部 PR）"
+  ],
+  "capabilities": [
+    "本地 Forge main → GitHub main 的仅快进同步（冲突只报告不覆盖）",
+    "把 GitHub 外部 PR 拉成本地分支，走评审后合并再随镜像回到 GitHub（按架构 §7）",
+    "为 GitHub Actions 提供 eco verify --ci 入口（按架构 §7）"
+  ],
+  "permissions": {
+    "tier": "external",
+    "notes": "若落地会调用 git/gh 与 GitHub API；仅公地内容可外推，凭据只从环境变量或本机受管文件读取。本卡按架构 §7 登记，当前尚未观测到实现文件。"
+  },
+  "verifiedWith": [],
+  "contribute": "并行建设中：实现落点 tools/eco/github（moku/ecosystem 公地，fork → eco verify → PR → 非作者评审 → 所有者合并）；落地后请更新本卡 home、interfaces 与 notes。",
+  "related": [
+    "tool.eco-cli",
+    "forge.gitea",
+    "external.github",
+    "commons.ecosystem"
+  ],
+  "tags": [
+    "github",
+    "bridge",
+    "sync",
+    "external"
+  ],
+  "notes": "并行建设中：截至 2026-12-29 tools/eco/github 尚未出现（tools/eco 当时只有 bin/、forge/、src/、registry/ 与 test/）。home 暂指父目录 tools/eco；接口以 docs/ARCHITECTURE.md §7 为契约，落地后务必更新本卡。",
+  "sources": [
+    "docs/ARCHITECTURE.md §7 → sync-push.mjs / 外部 PR 导入 / eco gh / GitHub Actions",
+    "ecosystem/tools/eco 目录观测：bin/、forge/、src/、registry/、test/；无 github/（2026-12-29）"
+  ]
+}

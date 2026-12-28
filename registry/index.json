@@ -1,0 +1,847 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tools/eco/registry/build.mjs",
+  "doNotEdit": true,
+  "source": "registry/modules/*.json",
+  "schemaRef": "registry/schema.json",
+  "about": "墨库生态登记索引（生成物，请勿手改）。修改 registry/modules/<id>.json 后运行 node tools/eco/registry/build.mjs。",
+  "layerOrder": [
+    "host",
+    "team",
+    "data",
+    "collab",
+    "forge",
+    "external",
+    "tool"
+  ],
+  "count": 32,
+  "modules": [
+    {
+      "id": "host.dsh",
+      "name": "DeepSeek Harness（DSH）0.4.0-rc.1",
+      "kind": "host",
+      "layer": "host",
+      "owner": "lead",
+      "stability": "beta",
+      "home": {
+        "kind": "upstream",
+        "value": "@deepseek-ai/dsh@0.4.0-rc.1"
+      },
+      "summary": "DeepSeek Harness 宿主：承载 desktop profile（bundles/patch）、插件、技能、MCP、会话与 Web GUI（127.0.0.1:59567）。",
+      "interfaceCount": 3,
+      "capabilityCount": 3,
+      "related": [
+        "plugin.agent-mode-return",
+        "plugin.dsh-basket-dock",
+        "plugin.dsh-budget-gauge",
+        "plugin.dsh-collect-basket",
+        "plugin.dsh-handoff-lite",
+        "plugin.dsh-memory",
+        "plugin.dsh-pkg-guard",
+        "team.dsbot",
+        "tool.dsb-mod"
+      ],
+      "tags": [
+        "dsh",
+        "host",
+        "runtime"
+      ]
+    },
+    {
+      "id": "plugin.agent-mode-return",
+      "name": "返回普通 Agent 按钮（@local/dsh-agent-mode-return）",
+      "kind": "plugin",
+      "layer": "host",
+      "owner": "lead",
+      "stability": "beta",
+      "home": {
+        "kind": "workspace-path",
+        "value": "plugins/dsh-agent-mode-return"
+      },
+      "summary": "在 DSH 插件态的 DS Bot 侧栏加「返回普通 Agent 模式」按钮；侧栏隐藏时退为左下角浮动胶囊，只补缺口、不 fork DS Bot。",
+      "interfaceCount": 2,
+      "capabilityCount": 3,
+      "related": [
+        "host.dsh",
+        "team.dsbot",
+        "tool.dsb-mod"
+      ],
+      "tags": [
+        "dsbot",
+        "dsh-plugin",
+        "mode-switch",
+        "ui"
+      ]
+    },
+    {
+      "id": "plugin.b2-readonly-firewall",
+      "name": "B2 只读观察工具防火墙（b2-readonly-firewall）",
+      "kind": "plugin",
+      "layer": "host",
+      "owner": "lead",
+      "stability": "experimental",
+      "home": {
+        "kind": "workspace-path",
+        "value": "plugins/b2-readonly-firewall"
+      },
+      "summary": "Host-only bundle：为 DS Bot 的 read-only 会话提供宿主侧工具白名单与工作区收敛限制（当前未在 desktop profile 启用）。",
+      "interfaceCount": 1,
+      "capabilityCount": 3,
+      "related": [
+        "host.dsh",
+        "team.dsbot"
+      ],
+      "tags": [
+        "dsbot",
+        "dsh-plugin",
+        "firewall",
+        "readonly",
+        "unmounted"
+      ]
+    },
+    {
+      "id": "plugin.dsh-basket-dock",
+      "name": "小筐停靠 UI（dsh-basket-dock）",
+      "kind": "plugin",
+      "layer": "host",
+      "owner": "lead",
+      "stability": "beta",
+      "home": {
+        "kind": "workspace-path",
+        "value": "plugins/dsh-basket-dock"
+      },
+      "summary": "DSH 对话输入区右侧的「小筐 N」药丸按钮：实时显示当前对话收录数量，点击展开可滚动浮层查看最近条目。",
+      "interfaceCount": 2,
+      "capabilityCount": 3,
+      "related": [
+        "host.dsh",
+        "plugin.dsh-collect-basket"
+      ],
+      "tags": [
+        "basket",
+        "dsh-plugin",
+        "ui"
+      ]
+    },
+    {
+      "id": "plugin.dsh-budget-gauge",
+      "name": "上下文预算秤（dsh-budget-gauge）",
+      "kind": "plugin",
+      "layer": "host",
+      "owner": "lead",
+      "stability": "beta",
+      "home": {
+        "kind": "workspace-path",
+        "value": "plugins/dsh-budget-gauge"
+      },
+      "summary": "只读工具 context_budget：向宿主 tokenMeter 询问下一请求预计用量、窗口百分比、按类别构成与最重的 3 条节点。",
+      "interfaceCount": 2,
+      "capabilityCount": 3,
+      "related": [
+        "host.dsh"
+      ],
+      "tags": [
+        "budget",
+        "context",
+        "dsh-plugin",
+        "readonly"
+      ]
+    },
+    {
+      "id": "plugin.dsh-collect-basket",
+      "name": "收集小筐（dsh-collect-basket）",
+      "kind": "plugin",
+      "layer": "host",
+      "owner": "lead",
+      "stability": "beta",
+      "home": {
+        "kind": "workspace-path",
+        "value": "plugins/dsh-collect-basket"
+      },
+      "summary": "Host-only 本地 bundle：给当前对话（主/子代理共享）一个小筐，自动登记成果，并提供同源只读 HTTP API 给侧边小筐 UI 与 /desk 活页板。",
+      "interfaceCount": 4,
+      "capabilityCount": 4,
+      "related": [
+        "host.dsh",
+        "plugin.dsh-basket-dock"
+      ],
+      "tags": [
+        "artifacts",
+        "basket",
+        "dsh-plugin",
+        "http"
+      ]
+    },
+    {
+      "id": "plugin.dsh-handoff-lite",
+      "name": "交接本（dsh-handoff-lite）",
+      "kind": "plugin",
+      "layer": "host",
+      "owner": "lead",
+      "stability": "beta",
+      "home": {
+        "kind": "workspace-path",
+        "value": "plugins/dsh-handoff-lite"
+      },
+      "summary": "每轮结束把请求/结论与 0–3 条带来源的写回候选记进 ~/.dsh/handoff-lite/，下个同工作区会话自动带回；不自动写记忆，须用户确认。",
+      "interfaceCount": 3,
+      "capabilityCount": 3,
+      "related": [
+        "host.dsh",
+        "plugin.dsh-memory"
+      ],
+      "tags": [
+        "dsh-plugin",
+        "handoff",
+        "memory"
+      ]
+    },
+    {
+      "id": "plugin.dsh-memory",
+      "name": "dsh-memory（渐进式长期记忆，@jipika/dsh-memory）",
+      "kind": "plugin",
+      "layer": "host",
+      "owner": "lead",
+      "stability": "stable",
+      "home": {
+        "kind": "workspace-path",
+        "value": "plugins/dsh-memory"
+      },
+      "summary": "分片 Markdown 长期记忆插件：~/.dsh/memory/topics/ 正文 + 只注入片级地图；支持全局/项目两层、写保护钩子与设置面板。",
+      "interfaceCount": 3,
+      "capabilityCount": 4,
+      "related": [
+        "host.dsh",
+        "plugin.dsh-handoff-lite",
+        "service.whd"
+      ],
+      "tags": [
+        "dsh-plugin",
+        "hot-layer",
+        "memory"
+      ]
+    },
+    {
+      "id": "plugin.dsh-memory-fortress-plus",
+      "name": "记忆堡垒增强（dsh-memory-fortress-plus）",
+      "kind": "plugin",
+      "layer": "host",
+      "owner": "lead",
+      "stability": "experimental",
+      "home": {
+        "kind": "workspace-path",
+        "value": "plugins/dsh-memory-fortress-plus"
+      },
+      "summary": "基于 dsh-memory-fortress 的 host 源码、重写适配 DSH 0.2.x 前端记忆界面的实验插件（当前未在 desktop profile 启用）。",
+      "interfaceCount": 2,
+      "capabilityCount": 2,
+      "related": [
+        "host.dsh",
+        "plugin.dsh-memory"
+      ],
+      "tags": [
+        "dsh-plugin",
+        "memory",
+        "unmounted"
+      ]
+    },
+    {
+      "id": "plugin.dsh-memory-minimal",
+      "name": "最小记忆/澄清骨架（dsh-memory-minimal）",
+      "kind": "plugin",
+      "layer": "host",
+      "owner": "lead",
+      "stability": "experimental",
+      "home": {
+        "kind": "workspace-path",
+        "value": "plugins/dsh-memory-minimal"
+      },
+      "summary": "最小、可安装、可验证的 DSH 记忆/澄清插件骨架：memory_ping 探测工具 + 纯规则 /clarify 澄清（最多 3 个封闭问题）。",
+      "interfaceCount": 3,
+      "capabilityCount": 3,
+      "related": [
+        "host.dsh",
+        "plugin.dsh-memory"
+      ],
+      "tags": [
+        "clarify",
+        "dsh-plugin",
+        "memory",
+        "unmounted"
+      ]
+    },
+    {
+      "id": "plugin.dsh-pkg-guard",
+      "name": "开源包体检（dsh-pkg-guard）",
+      "kind": "plugin",
+      "layer": "host",
+      "owner": "lead",
+      "stability": "beta",
+      "home": {
+        "kind": "workspace-path",
+        "value": "plugins/dsh-pkg-guard"
+      },
+      "summary": "开源包与二进制体检工具插件：只采集事实与证据（发布史/漏洞/仓库健康/README 注入/源码可疑模式），不安装不执行被检查对象。",
+      "interfaceCount": 2,
+      "capabilityCount": 4,
+      "related": [
+        "host.dsh"
+      ],
+      "tags": [
+        "dsh-plugin",
+        "package-audit",
+        "security"
+      ]
+    },
+    {
+      "id": "team.dsbot",
+      "name": "DS Bot 0.5.0-alpha.1（Chief 团队）",
+      "kind": "team",
+      "layer": "team",
+      "owner": "lead",
+      "stability": "experimental",
+      "home": {
+        "kind": "upstream",
+        "value": "ds-bot@0.5.0-alpha.1"
+      },
+      "summary": "DS Bot 团队层：以 ds-bot bundle 挂在 DSH desktop profile；本机状态 1 个 Bot（Chief，Chief of Staff），lastSeenVersion 0.5.0-alpha.1。",
+      "interfaceCount": 3,
+      "capabilityCount": 3,
+      "related": [
+        "host.dsh",
+        "plugin.agent-mode-return",
+        "plugin.b2-readonly-firewall",
+        "tool.dsb-mod"
+      ],
+      "tags": [
+        "chief",
+        "dsbot",
+        "team"
+      ]
+    },
+    {
+      "id": "knowledge.warehouse",
+      "name": "墨库 warehouse（知识真源）",
+      "kind": "knowledge",
+      "layer": "data",
+      "owner": "nuomu",
+      "stability": "stable",
+      "home": {
+        "kind": "workspace-path",
+        "value": "warehouse"
+      },
+      "summary": "墨库知识真源：一条知识一个文件（items/<ID>.md）、独立 git；配 cold/sets/views 与派生索引，是所有数字资产的唯一真源。",
+      "interfaceCount": 3,
+      "capabilityCount": 3,
+      "related": [
+        "plugin.dsh-memory",
+        "service.whd",
+        "tool.web-ingest"
+      ],
+      "tags": [
+        "data",
+        "knowledge",
+        "truth-source",
+        "warehouse"
+      ]
+    },
+    {
+      "id": "service.whd",
+      "name": "墨库 whd（索引与服务）",
+      "kind": "service",
+      "layer": "data",
+      "owner": "lead",
+      "stability": "beta",
+      "home": {
+        "kind": "workspace-path",
+        "value": "tools/whd"
+      },
+      "summary": "墨库 daemon 0.1.0：索引/检索/门禁服务，提供 CLI、HTTP 127.0.0.1:8720 与 MCP 工具；零第三方依赖、Node ≥20、程序层可抛弃。",
+      "interfaceCount": 4,
+      "capabilityCount": 4,
+      "related": [
+        "collab.workbench",
+        "knowledge.warehouse",
+        "plugin.dsh-memory",
+        "tool.checkup",
+        "tool.digest"
+      ],
+      "tags": [
+        "cli",
+        "http",
+        "mcp",
+        "service",
+        "whd"
+      ]
+    },
+    {
+      "id": "collab.workbench",
+      "name": "同僚阁 workbench（协作中枢）",
+      "kind": "collaboration",
+      "layer": "collab",
+      "owner": "lead",
+      "stability": "stable",
+      "home": {
+        "kind": "workspace-path",
+        "value": "tools/whd/workbench"
+      },
+      "summary": "墨库同僚阁 v1：可启停、可替换的插件化协作层——同僚名册/身份、项目/任务、议事厅、资源申请审批、协作 UI 与 MCP 适配器；数据在 workbench-data/。",
+      "interfaceCount": 4,
+      "capabilityCount": 6,
+      "related": [
+        "collab.workbench.agent-directory",
+        "collab.workbench.collab-ui",
+        "collab.workbench.hello-notes",
+        "collab.workbench.project-board",
+        "collab.workbench.resource-steward",
+        "collab.workbench.team-chat",
+        "commons.ecosystem",
+        "service.whd"
+      ],
+      "tags": [
+        "collaboration",
+        "mcp",
+        "plugins",
+        "workbench"
+      ]
+    },
+    {
+      "id": "collab.workbench.agent-directory",
+      "name": "同僚名录（agent-directory）",
+      "kind": "plugin",
+      "layer": "collab",
+      "owner": "lead",
+      "stability": "stable",
+      "home": {
+        "kind": "workspace-path",
+        "value": "tools/whd/workbench/plugins/agent-directory"
+      },
+      "summary": "同僚阁内置插件：同僚身份、角色权限、Bearer 令牌与技能匹配；向工作台提供 auth 与 agents 服务（10 条路由）。",
+      "interfaceCount": 1,
+      "capabilityCount": 3,
+      "related": [
+        "collab.workbench",
+        "collab.workbench.collab-ui",
+        "collab.workbench.project-board",
+        "collab.workbench.resource-steward",
+        "collab.workbench.team-chat"
+      ],
+      "tags": [
+        "agents",
+        "auth",
+        "plugin",
+        "workbench"
+      ]
+    },
+    {
+      "id": "collab.workbench.collab-ui",
+      "name": "同僚阁 · 协作 UI（collab-ui）",
+      "kind": "plugin",
+      "layer": "collab",
+      "owner": "lead",
+      "stability": "stable",
+      "home": {
+        "kind": "workspace-path",
+        "value": "tools/whd/workbench/plugins/collab-ui"
+      },
+      "summary": "同僚阁内置插件（协作 UI）：桌面插件界面——工作台、项目、任务、同僚、议事厅、申请与工坊；提供 ui:desk 能力。",
+      "interfaceCount": 1,
+      "capabilityCount": 2,
+      "related": [
+        "collab.workbench",
+        "collab.workbench.agent-directory",
+        "collab.workbench.project-board",
+        "collab.workbench.resource-steward",
+        "collab.workbench.team-chat"
+      ],
+      "tags": [
+        "plugin",
+        "ui",
+        "workbench"
+      ]
+    },
+    {
+      "id": "collab.workbench.hello-notes",
+      "name": "你好便笺（hello-notes 外部示例）",
+      "kind": "plugin",
+      "layer": "collab",
+      "owner": "community",
+      "stability": "experimental",
+      "home": {
+        "kind": "workspace-path",
+        "value": "tools/whd/workbench/examples/hello-notes"
+      },
+      "summary": "非内置的最小外部示例插件：ping 计数落在 ctx.store，审计只记元数据，停用时演示 ctx.onCleanup。",
+      "interfaceCount": 1,
+      "capabilityCount": 2,
+      "related": [
+        "collab.workbench"
+      ],
+      "tags": [
+        "example",
+        "external",
+        "plugin",
+        "workbench"
+      ]
+    },
+    {
+      "id": "collab.workbench.project-board",
+      "name": "项目看板（project-board）",
+      "kind": "plugin",
+      "layer": "collab",
+      "owner": "lead",
+      "stability": "stable",
+      "home": {
+        "kind": "workspace-path",
+        "value": "tools/whd/workbench/plugins/project-board"
+      },
+      "summary": "同僚阁内置插件：项目目标、任务状态机与协商提案；提供 projects / tasks 服务（11 条路由），可选联动 team-chat 项目议事厅。",
+      "interfaceCount": 1,
+      "capabilityCount": 3,
+      "related": [
+        "collab.workbench",
+        "collab.workbench.agent-directory",
+        "collab.workbench.team-chat"
+      ],
+      "tags": [
+        "plugin",
+        "projects",
+        "tasks",
+        "workbench"
+      ]
+    },
+    {
+      "id": "collab.workbench.resource-steward",
+      "name": "资源与能力总管（resource-steward）",
+      "kind": "plugin",
+      "layer": "collab",
+      "owner": "lead",
+      "stability": "stable",
+      "home": {
+        "kind": "workspace-path",
+        "value": "tools/whd/workbench/plugins/resource-steward"
+      },
+      "summary": "同僚阁内置插件：智能体申请工作区或能力，人类/管理员审批；批准后分配独立目录或授予权限（5 条路由）。",
+      "interfaceCount": 1,
+      "capabilityCount": 3,
+      "related": [
+        "collab.workbench",
+        "collab.workbench.agent-directory"
+      ],
+      "tags": [
+        "approval",
+        "plugin",
+        "resources",
+        "workbench"
+      ]
+    },
+    {
+      "id": "collab.workbench.team-chat",
+      "name": "议事厅（team-chat）",
+      "kind": "plugin",
+      "layer": "collab",
+      "owner": "lead",
+      "stability": "stable",
+      "home": {
+        "kind": "workspace-path",
+        "value": "tools/whd/workbench/plugins/team-chat"
+      },
+      "summary": "同僚阁内置插件：跨智能体议事厅——房间、消息、增量轮询与任务协商消息（4 条路由）；提供 chat 服务。",
+      "interfaceCount": 1,
+      "capabilityCount": 3,
+      "related": [
+        "collab.workbench",
+        "collab.workbench.agent-directory",
+        "collab.workbench.project-board"
+      ],
+      "tags": [
+        "chat",
+        "plugin",
+        "workbench"
+      ]
+    },
+    {
+      "id": "commons.ecosystem",
+      "name": "公地仓库 moku/ecosystem",
+      "kind": "collaboration",
+      "layer": "collab",
+      "owner": "nuomu",
+      "stability": "beta",
+      "home": {
+        "kind": "repo-path",
+        "value": "."
+      },
+      "summary": "墨库生态公地仓库：宪章、架构、贡献指南、模块登记与生态工具（本地 ecosystem/；本地 Forge 名 moku/ecosystem；GitHub 公开镜像 nuomu1123/moku-ecosystem）。",
+      "interfaceCount": 2,
+      "capabilityCount": 4,
+      "related": [
+        "collab.workbench",
+        "external.github",
+        "forge.gitea",
+        "index.registry",
+        "link.github-bridge",
+        "tool.eco-cli"
+      ],
+      "tags": [
+        "commons",
+        "governance",
+        "repository"
+      ]
+    },
+    {
+      "id": "forge.gitea",
+      "name": "同僚仓 Moku Forge（Gitea 28.5.0）",
+      "kind": "service",
+      "layer": "forge",
+      "owner": "lead",
+      "stability": "beta",
+      "home": {
+        "kind": "url",
+        "value": "http://127.0.0.1:3300"
+      },
+      "summary": "本机同僚仓：单可执行文件 Gitea（28.5.0）+ SQLite，提供个人/公地仓库、fork、PR、评审与分支保护；只监听回环 127.0.0.1:3300，不暴露公网。",
+      "interfaceCount": 3,
+      "capabilityCount": 3,
+      "related": [
+        "commons.ecosystem",
+        "external.github",
+        "link.github-bridge",
+        "tool.eco-cli"
+      ],
+      "tags": [
+        "forge",
+        "git",
+        "gitea",
+        "pr"
+      ]
+    },
+    {
+      "id": "external.github",
+      "name": "GitHub 公开镜像 nuomu1123/moku-ecosystem",
+      "kind": "mirror",
+      "layer": "external",
+      "owner": "nuomu",
+      "stability": "external",
+      "home": {
+        "kind": "url",
+        "value": "https://github.com/nuomu1123/moku-ecosystem"
+      },
+      "summary": "外部公地：GitHub 仓库 nuomu1123/moku-ecosystem——只含 ecosystem 仓库内容的公开镜像、外部 PR/Issue 入口与公开 CI（架构 §7）。",
+      "interfaceCount": 2,
+      "capabilityCount": 3,
+      "related": [
+        "commons.ecosystem",
+        "forge.gitea",
+        "link.github-bridge"
+      ],
+      "tags": [
+        "ci",
+        "external",
+        "github",
+        "mirror"
+      ]
+    },
+    {
+      "id": "link.github-bridge",
+      "name": "GitHub 成员接入桥（tools/eco/github）",
+      "kind": "connector",
+      "layer": "external",
+      "owner": "lead",
+      "stability": "experimental",
+      "home": {
+        "kind": "repo-path",
+        "value": "tools/eco"
+      },
+      "summary": "GitHub 成员接入桥：本地 Forge main → GitHub main 的仅快进同步、外部 PR 导入与 GitHub Actions 入口（架构 §7 规划的 tools/eco/github）。",
+      "interfaceCount": 2,
+      "capabilityCount": 3,
+      "related": [
+        "commons.ecosystem",
+        "external.github",
+        "forge.gitea",
+        "tool.eco-cli"
+      ],
+      "tags": [
+        "bridge",
+        "external",
+        "github",
+        "sync"
+      ]
+    },
+    {
+      "id": "index.registry",
+      "name": "墨库生态登记表（registry + MAP）",
+      "kind": "index",
+      "layer": "tool",
+      "owner": "lead",
+      "stability": "beta",
+      "home": {
+        "kind": "repo-path",
+        "value": "tools/eco/registry"
+      },
+      "summary": "模块登记与生态地图：一条模块一张卡（registry/modules/<id>.json），schema 驱动校验，生成确定性 index.json 与 MAP.md。",
+      "interfaceCount": 3,
+      "capabilityCount": 4,
+      "related": [
+        "commons.ecosystem",
+        "host.dsh",
+        "service.whd",
+        "tool.eco-cli"
+      ],
+      "tags": [
+        "index",
+        "map",
+        "registry",
+        "schema"
+      ]
+    },
+    {
+      "id": "tool.agent-dispatch",
+      "name": "agent-dispatch（跨智能体派单三条通道）",
+      "kind": "tool",
+      "layer": "tool",
+      "owner": "lead",
+      "stability": "experimental",
+      "home": {
+        "kind": "workspace-path",
+        "value": "tools/agent-dispatch"
+      },
+      "summary": "给其他智能体派单的三条实测通道（2026-12-14 实测）：WorkBuddy API 直连、豆包工作、Trae CN，以及 agent-bus 留痕派单。",
+      "interfaceCount": 2,
+      "capabilityCount": 4,
+      "related": [],
+      "tags": [
+        "agents",
+        "channels",
+        "dispatch"
+      ]
+    },
+    {
+      "id": "tool.checkup",
+      "name": "项目体检（checkup）",
+      "kind": "tool",
+      "layer": "tool",
+      "owner": "lead",
+      "stability": "beta",
+      "home": {
+        "kind": "workspace-path",
+        "value": "tools/checkup"
+      },
+      "summary": "一条命令的项目体检：只读、零依赖检查真源、派生索引、站点、口径、定时任务、仓库与 whd 测试（A–G 七组）。",
+      "interfaceCount": 1,
+      "capabilityCount": 3,
+      "related": [
+        "knowledge.warehouse",
+        "service.whd"
+      ],
+      "tags": [
+        "checkup",
+        "health",
+        "readonly"
+      ]
+    },
+    {
+      "id": "tool.digest",
+      "name": "情报日报引擎（digest）",
+      "kind": "tool",
+      "layer": "tool",
+      "owner": "lead",
+      "stability": "beta",
+      "home": {
+        "kind": "workspace-path",
+        "value": "tools/digest"
+      },
+      "summary": "情报日报引擎：每日汇总 AI 记忆/知识库/检索评测等固定信息源的增量，产出 docs/日报/最新.md；也是开工前必读素材。",
+      "interfaceCount": 3,
+      "capabilityCount": 3,
+      "related": [
+        "service.whd"
+      ],
+      "tags": [
+        "daily",
+        "digest",
+        "intelligence"
+      ]
+    },
+    {
+      "id": "tool.dsb-mod",
+      "name": "dsb-mod（模块治理薄层）",
+      "kind": "tool",
+      "layer": "tool",
+      "owner": "lead",
+      "stability": "beta",
+      "home": {
+        "kind": "workspace-path",
+        "value": "tools/dsb-mod"
+      },
+      "summary": "本地 DS Bot / DSH 模块治理薄层 0.1.1：只读校验/观测 module.json 清单、兼容窗口与官方扩展通道路线（validate/status/plan）；不重写插件内核。",
+      "interfaceCount": 2,
+      "capabilityCount": 3,
+      "related": [
+        "host.dsh",
+        "plugin.agent-mode-return",
+        "team.dsbot"
+      ],
+      "tags": [
+        "compat",
+        "dsbot",
+        "dsh",
+        "governance",
+        "module"
+      ]
+    },
+    {
+      "id": "tool.eco-cli",
+      "name": "eco（墨库生态统一 CLI）",
+      "kind": "tool",
+      "layer": "tool",
+      "owner": "lead",
+      "stability": "beta",
+      "home": {
+        "kind": "repo-path",
+        "value": "tools/eco"
+      },
+      "summary": "统一 CLI（零依赖）：身份桥与贡献流入口——whoami/status/admit/repo/fork/verify/submit/pr/review/merge/gh；本地门禁 eco verify 的 registry 检查会调用登记校验。",
+      "interfaceCount": 3,
+      "capabilityCount": 4,
+      "related": [
+        "commons.ecosystem",
+        "external.github",
+        "forge.gitea",
+        "index.registry",
+        "link.github-bridge"
+      ],
+      "tags": [
+        "cli",
+        "eco",
+        "gate",
+        "identity"
+      ]
+    },
+    {
+      "id": "tool.web-ingest",
+      "name": "web-ingest（网页→候选知识最小原型）",
+      "kind": "tool",
+      "layer": "tool",
+      "owner": "lead",
+      "stability": "experimental",
+      "home": {
+        "kind": "workspace-path",
+        "value": "tools/web-ingest"
+      },
+      "summary": "网页 → 本地知识库的最小原型：用 Crawl4AI + 系统 Chrome 抓白名单公开页面，原文存证与候选知识分开落盘，不直接写 warehouse 真源。",
+      "interfaceCount": 2,
+      "capabilityCount": 3,
+      "related": [
+        "knowledge.warehouse",
+        "service.whd"
+      ],
+      "tags": [
+        "crawl4ai",
+        "ingest",
+        "prototype",
+        "web"
+      ]
+    }
+  ]
+}

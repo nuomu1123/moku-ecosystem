@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "tool.agent-dispatch",
+  "name": "agent-dispatch（跨智能体派单三条通道）",
+  "kind": "tool",
+  "layer": "tool",
+  "owner": "lead",
+  "stability": "experimental",
+  "home": {
+    "kind": "workspace-path",
+    "value": "tools/agent-dispatch"
+  },
+  "summary": "给其他智能体派单的三条实测通道（2026-12-14 实测）：WorkBuddy API 直连、豆包工作、Trae CN，以及 agent-bus 留痕派单。",
+  "interfaces": [
+    {
+      "type": "cli",
+      "name": "wb-dispatch.mjs（WorkBuddy 池账号 API 直连，单文件零依赖）",
+      "entry": "node tools/agent-dispatch/wb-dispatch.mjs --task-file <任务.md> --out <回复.md>"
+    },
+    {
+      "type": "files",
+      "name": "三条通道的命令、耗时、成本与坑（实测记录）",
+      "entry": "tools/agent-dispatch/README.md"
+    }
+  ],
+  "contracts": [
+    "tools/agent-dispatch/README.md"
+  ],
+  "capabilities": [
+    "纯文本/推理/文案任务走 WorkBuddy API 直连（wb-dispatch.mjs，最省事，可批量）",
+    "要读本地文件/用工具的 agent 任务走豆包工作（电脑操纵点火）",
+    "写代码/改仓库走 Trae CN（CDP 点火）",
+    "批量/依赖链/要留痕走已有 D:/agent-bus 派单总线（已加 workbuddy 适配器）"
+  ],
+  "permissions": {
+    "tier": "external",
+    "notes": "会使用本机 ~/.dsh/.xdpool/accounts.json 的第三方登录态（只读）并向外派单；不把登录态写入仓库。属实测笔记型工具，使用前先核实账号与凭据现状。"
+  },
+  "verifiedWith": [],
+  "contribute": "改代码：tools/agent-dispatch/（moku/workbench 公地，fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。复测后请更新 README 的实测日期。",
+  "related": [],
+  "tags": [
+    "dispatch",
+    "agents",
+    "channels"
+  ],
+  "notes": "2026-12-14 实测记录；本次未复测，接口与可用性以 README 为准。",
+  "sources": [
+    "tools/agent-dispatch/README.md → 三条通道与命令（2026-12-14 晚实测）",
+    "tools/agent-dispatch/wb-dispatch.mjs 存在（2026-12-29 观测）"
+  ]
+}
