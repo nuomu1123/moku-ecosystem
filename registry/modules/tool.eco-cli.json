@@ -46,7 +46,7 @@
   "verifiedWith": [
     {
       "node": "24.22.2",
-      "note": "node ecosystem/tools/eco/bin/eco.mjs --help 与 status --json 实测可用（2026-12-29：ok=true, healthy=true）；未做完整功能回归"
+      "note": "node --test tools/eco/test/*.test.mjs：34/34 pass；eco verify --ci 全 PASS；PR #3/#4 真实合并（2026-12-29）"
     }
   ],
   "contribute": "改代码：tools/eco/ 属 moku/ecosystem 公地（fork → eco verify → PR → 非作者评审 → 所有者合并）；tools/eco/forge/ 与 tools/eco/src/verify* 属受保护路径，改前需所有者批准。改本卡走 moku/ecosystem PR。",
@@ -63,7 +63,7 @@
     "gate",
     "identity"
   ],
-  "notes": "并行建设中：2026-12-29 观测到 bin/eco.mjs、src/cli.mjs、src/commands/{admit,merge,pr,repo,review,status,submit,verify,whoami}.mjs、forge/bootstrap-config.mjs 与 test/；tools/eco/github 尚未出现。命令面以 --help 与 docs/ARCHITECTURE.md §5 为准。",
+  "notes": "2026-12-29 观测：bin/eco.mjs、src/**、test/**（6 文件 34 用例全绿）、forge/、registry/、github/ 均已落地；真实 PR #3（chat-dev 提交，backend-scout 批准，lead 合并）与 PR #4（集成，复审后 lead 合并）走通；admit 已真实创建 chief（含同僚阁/Forge/space/welcome）。合并策略：所有者可合并自有 PR，但必须已有非作者对最新提交的批准。",
   "sources": [
     "ecosystem/tools/eco 目录观测：bin/eco.mjs、src/cli.mjs、src/commands/*、forge/bootstrap-config.mjs、test/（2026-12-29）",
     "实测 node ecosystem/tools/eco/bin/eco.mjs --help 与 status --json → ok:true, healthy:true, workbench/warehouse/forge ok（2026-12-29）",

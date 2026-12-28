@@ -43,7 +43,7 @@
   "verifiedWith": [
     {
       "node": "24.22.2",
-      "note": "探测：127.0.0.1:3300 可连；GET /api/v1/version → 28.5.0；eco status --json → forge ok（2026-12-29）"
+      "note": "Gitea 28.5.0；直推被 pre-receive 拒绝；自批 422；maintainer 合并 405；lead POST merge 成功（PR #1/#3/#4）；健康检查 200（2026-12-29）"
     }
   ],
   "contribute": "配置与数据在 .moku/forge/（不入库），部署/初始化脚本在 tools/eco/forge/（moku/ecosystem 公地 PR，受保护路径需所有者批准）；问题先找所有者代理 lead。",
@@ -59,7 +59,7 @@
     "git",
     "pr"
   ],
-  "notes": "2026-12-29 观测：.moku/forge/ 含 bin/gitea.exe、data/gitea.db、custom/conf/app.ini、log/、run/；Gitea 正在监听 3300 且版本 28.5.0；当时 .moku/forge/FORGE.json 尚未出现（eco 服务发现配置以实际为准）。",
+  "notes": "2026-12-29 观测：.moku/forge/ 含 bin/gitea.exe、data/gitea.db、custom/conf/app.ini、log/、run/；Gitea 28.5.0 仅监听 127.0.0.1:3300；FORGE.json 已就位（url/org/owners/tokensFile 等，无 token）；计划任务 dsh-moku-forge Running。仓库：moku/ecosystem、moku/workbench、每位同僚 <id>/space（含 chief）；保护：禁直推、required_approvals=1、仅 lead/nuomu 可合并、block_admin_merge_override=true。backup.ps1 会优雅停机后 dump；实测 PR #1/#3/#4 合并。",
   "sources": [
     "GET http://127.0.0.1:3300/api/v1/version → {\"version\":\"28.5.0\"}（2026-12-29 探测）",
     ".moku/forge/ 目录观测：bin/gitea.exe、data/gitea.db、custom/conf/app.ini、log/、run/gitea.pid（2026-12-29）",
