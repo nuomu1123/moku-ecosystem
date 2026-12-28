@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "commons.ecosystem",
+  "name": "公地仓库 moku/ecosystem",
+  "kind": "collaboration",
+  "layer": "collab",
+  "owner": "nuomu",
+  "stability": "beta",
+  "home": {
+    "kind": "repo-path",
+    "value": "."
+  },
+  "summary": "墨库生态公地仓库：宪章、架构、贡献指南、模块登记与生态工具（本地 ecosystem/；本地 Forge 名 moku/ecosystem；GitHub 公开镜像 nuomu1123/moku-ecosystem）。",
+  "interfaces": [
+    {
+      "type": "files",
+      "name": "公地内容：宪章/治理/文档/登记/共享模块/生态工具",
+      "entry": "ecosystem/"
+    },
+    {
+      "type": "git",
+      "name": "独立 git 仓库（main；origin 指向 GitHub 公开镜像）",
+      "entry": "D:/dsh-workspace/ecosystem"
+    }
+  ],
+  "contracts": [
+    "CONSTITUTION.md（宪章 v1.0）",
+    "docs/ARCHITECTURE.md（架构 v1.0）",
+    "docs/CONTRIBUTING.md（贡献指南）",
+    "GOVERNANCE/OWNERS.md（所有者）"
+  ],
+  "capabilities": [
+    "公地规则：宪章、贡献流、受保护路径与所有者",
+    "模块登记（registry/）与自动生成的地图（MAP.md）",
+    "公地共享模块目录（modules/README.md 约定 README + 宿主清单 + 最小测试）",
+    "生态工具（tools/eco/：统一 CLI、Forge 部署脚本、登记表）"
+  ],
+  "permissions": {
+    "tier": "data",
+    "notes": "公地仓库只含公地内容：真实数据（warehouse/、workbench-data/、.moku/、DS Bot 状态）与凭据不进此仓库（宪章 §2）。日常合并由所有者代理 lead 执行。"
+  },
+  "verifiedWith": [],
+  "contribute": "在 moku/ecosystem 的 fork 上开分支修改，运行 eco verify 后提 PR；至少 1 名非作者评审者批准，由所有者（nuomu / lead）合并。改宪章/治理/受保护路径需所有者逐条确认。",
+  "related": [
+    "tool.eco-cli",
+    "index.registry",
+    "forge.gitea",
+    "external.github",
+    "link.github-bridge",
+    "collab.workbench"
+  ],
+  "tags": [
+    "commons",
+    "repository",
+    "governance"
+  ],
+  "notes": "本地仓库根 D:/dsh-workspace/ecosystem 是独立 git 仓库（不属于根工作区白名单）。2026-12-29 观测 HEAD 为 8fe29a6（宪章 v1.0、架构与贡献指南）；README 目录树里的 templates/ 尚未出现。",
+  "sources": [
+    "git -C ecosystem log --oneline -1 → 8fe29a6；git remote -v → origin https://github.com/nuomu1123/moku-ecosystem.git（2026-12-29 观测）",
+    "CONSTITUTION.md v1.0（施行日期 2026-12-28，所有者老板 / 所有者代理 lead）",
+    "ecosystem/ 目录观测：CONSTITUTION.md、README.md、docs/、GOVERNANCE/OWNERS.md、modules/README.md、tools/eco/（2026-12-29）"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "tool.eco-cli",
+  "name": "eco（墨库生态统一 CLI）",
+  "kind": "tool",
+  "layer": "tool",
+  "owner": "lead",
+  "stability": "beta",
+  "home": {
+    "kind": "repo-path",
+    "value": "tools/eco"
+  },
+  "summary": "统一 CLI（零依赖）：身份桥与贡献流入口——whoami/status/admit/repo/fork/verify/submit/pr/review/merge/gh；本地门禁 eco verify 的 registry 检查会调用登记校验。",
+  "interfaces": [
+    {
+      "type": "cli",
+      "name": "eco <command>（whoami/status/admit/repo/fork/verify/submit/pr/review/merge/gh）",
+      "entry": "node ecosystem/tools/eco/bin/eco.mjs <command>"
+    },
+    {
+      "type": "git",
+      "name": "经 git 与 Forge/GitHub API 操作仓库、分支与 PR",
+      "entry": "tools/eco/src/git.mjs、forge.mjs、gh.mjs"
+    },
+    {
+      "type": "files",
+      "name": "Forge 部署/初始化脚本",
+      "entry": "tools/eco/forge/bootstrap-config.mjs"
+    }
+  ],
+  "contracts": [
+    "docs/ARCHITECTURE.md §5（eco CLI 契约）",
+    "docs/ARCHITECTURE.md §6（eco verify 门禁）",
+    "registry/README.md（eco verify 调用的登记校验）"
+  ],
+  "capabilities": [
+    "按架构 §5 契约实现：身份/状态、准入、仓库与 fork、verify 门禁、提交/PR/评审/合并、gh 透传",
+    "eco verify：秘密扫描、禁入路径、大文件、JSON 解析、受保护路径、登记校验、eco 测试",
+    "eco status：汇总同僚阁、墨库、Forge、GitHub 与本机 DSH/DS Bot 健康",
+    "服务发现与环境变量覆盖：ECO_FORGE_URL / ECO_WORKBENCH_URL / ECO_AGENT / ECO_FORGE_TOKEN"
+  ],
+  "permissions": {
+    "tier": "trusted-worker",
+    "notes": "在本机读写 .moku/（Forge 配置与秘密目录，不入 git）与工作目录，调用 git 与 Forge/GitHub API；凭据只从环境变量或本机受管文件读取，不写进仓库；本卡不包含任何凭据值。"
+  },
+  "verifiedWith": [
+    {
+      "node": "24.22.2",
+      "note": "node ecosystem/tools/eco/bin/eco.mjs --help 与 status --json 实测可用（2026-12-29：ok=true, healthy=true）；未做完整功能回归"
+    }
+  ],
+  "contribute": "改代码：tools/eco/ 属 moku/ecosystem 公地（fork → eco verify → PR → 非作者评审 → 所有者合并）；tools/eco/forge/ 与 tools/eco/src/verify* 属受保护路径，改前需所有者批准。改本卡走 moku/ecosystem PR。",
+  "related": [
+    "commons.ecosystem",
+    "forge.gitea",
+    "external.github",
+    "link.github-bridge",
+    "index.registry"
+  ],
+  "tags": [
+    "eco",
+    "cli",
+    "gate",
+    "identity"
+  ],
+  "notes": "并行建设中：2026-12-29 观测到 bin/eco.mjs、src/cli.mjs、src/commands/{admit,merge,pr,repo,review,status,submit,verify,whoami}.mjs、forge/bootstrap-config.mjs 与 test/；tools/eco/github 尚未出现。命令面以 --help 与 docs/ARCHITECTURE.md §5 为准。",
+  "sources": [
+    "ecosystem/tools/eco 目录观测：bin/eco.mjs、src/cli.mjs、src/commands/*、forge/bootstrap-config.mjs、test/（2026-12-29）",
+    "实测 node ecosystem/tools/eco/bin/eco.mjs --help 与 status --json → ok:true, healthy:true, workbench/warehouse/forge ok（2026-12-29）",
+    "docs/ARCHITECTURE.md §5/§6；docs/CONTRIBUTING.md（fork → eco verify → eco submit → review）"
+  ]
+}

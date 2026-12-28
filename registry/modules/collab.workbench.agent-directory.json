@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "collab.workbench.agent-directory",
+  "name": "同僚名录（agent-directory）",
+  "kind": "plugin",
+  "layer": "collab",
+  "owner": "lead",
+  "stability": "stable",
+  "home": {
+    "kind": "workspace-path",
+    "value": "tools/whd/workbench/plugins/agent-directory"
+  },
+  "summary": "同僚阁内置插件：同僚身份、角色权限、Bearer 令牌与技能匹配；向工作台提供 auth 与 agents 服务（10 条路由）。",
+  "interfaces": [
+    {
+      "type": "api",
+      "name": "workbench 服务：auth / agents（10 条路由）"
+    }
+  ],
+  "contracts": [
+    "tools/whd/workbench/plugins/agent-directory/plugin.json",
+    "tools/whd/workbench/CONTRACT.md"
+  ],
+  "capabilities": [
+    "同僚身份与角色权限（observer / collaborator / maintainer / admin）",
+    "Bearer 令牌（只存哈希，支持轮换/吊销）与技能匹配",
+    "向其他内置插件提供 auth 与 agents 服务"
+  ],
+  "permissions": {
+    "tier": "data",
+    "notes": "同僚阁内置插件：运行在 whd 进程内，数据落在 workbench-data/，经 /api/workbench/* 鉴权访问，无独立网络入口；依赖 agent-directory 鉴权。"
+  },
+  "verifiedWith": [
+    {
+      "whd": "0.1.0",
+      "node": "24.22.2",
+      "note": "GET /api/workbench/health → 该插件 status=active, version=1.0.0（2026-12-29 观测）"
+    }
+  ],
+  "contribute": "改代码：本插件目录属 moku/workbench 公地（fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "collab.workbench",
+    "collab.workbench.project-board",
+    "collab.workbench.team-chat",
+    "collab.workbench.resource-steward",
+    "collab.workbench.collab-ui"
+  ],
+  "tags": [
+    "workbench",
+    "plugin",
+    "auth",
+    "agents"
+  ],
+  "notes": "所有其他内置插件都依赖它为入口做鉴权；路由数 10 来自 health（2026-12-29）。",
+  "sources": [
+    "tools/whd/workbench/plugins/agent-directory/plugin.json → capabilities [auth, agents]",
+    "GET /api/workbench/health → id=agent-directory, status=active, routes=10（2026-12-29 观测）"
+  ]
+}

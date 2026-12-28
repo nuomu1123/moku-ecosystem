@@ -1,0 +1,29 @@
+name: 改进提案
+description: 提议一项改进或新模块（先讨论、再走 PR 流程）
+title: "[proposal] "
+labels: []
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题
+      description: 现在哪里不方便或不正确？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 提议的做法
+      description: 你希望怎么改？是否已有现成轮子可用（优先复用现有工具/官方能力）？
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: 怎么验证有效
+      description: 可复现的验证步骤或测试思路
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: 代价、边界与回退
+      description: 需要谁批准？是否触及受保护路径或生态底线？

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "tool.digest",
+  "name": "情报日报引擎（digest）",
+  "kind": "tool",
+  "layer": "tool",
+  "owner": "lead",
+  "stability": "beta",
+  "home": {
+    "kind": "workspace-path",
+    "value": "tools/digest"
+  },
+  "summary": "情报日报引擎：每日汇总 AI 记忆/知识库/检索评测等固定信息源的增量，产出 docs/日报/最新.md；也是开工前必读素材。",
+  "interfaces": [
+    {
+      "type": "cli",
+      "name": "daily-digest.mjs（当天已跑自动跳过；--force 强制重跑）",
+      "entry": "node tools/digest/daily-digest.mjs [--force]"
+    },
+    {
+      "type": "files",
+      "name": "日报输出（开工前必读）",
+      "entry": "docs/日报/最新.md"
+    },
+    {
+      "type": "files",
+      "name": "盯梢信息源清单",
+      "entry": "tools/digest/sources.md"
+    }
+  ],
+  "contracts": [
+    "tools/digest/sources.md",
+    "AGENTS.md §9（情报日报）"
+  ],
+  "capabilities": [
+    "按 SOURCES 抓取并生成每日情报日报",
+    "当天已跑自动跳过，--force 强制重跑",
+    "计划任务 dsh-daily-digest 每天 09:00 自动运行"
+  ],
+  "permissions": {
+    "tier": "external",
+    "notes": "抓取公开信息源并写 docs/日报/；目录中有 bili-*/douyin-* 等脚本可能读取本机登录态，凭据不写入日报或仓库；本卡只登记，不读取任何凭据。"
+  },
+  "verifiedWith": [],
+  "contribute": "改代码：tools/digest/（moku/workbench 公地，fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "service.whd"
+  ],
+  "tags": [
+    "digest",
+    "intelligence",
+    "daily"
+  ],
+  "notes": "本次未运行引擎；依据目录清单、sources.md 与 AGENTS.md §9 登记。scripts 中有 daily-digest.mjs、weekly-report.mjs、sink.mjs、gh-trending.mjs 等。",
+  "sources": [
+    "tools/digest/ 目录观测：daily-digest.mjs、weekly-report.mjs、sink.mjs、sources.md、gh-trending.mjs、video-brief.mjs 等（2026-12-29）",
+    "AGENTS.md §9 → 计划任务 dsh-daily-digest 每天 09:00；开工前必读 docs/日报/最新.md"
+  ]
+}

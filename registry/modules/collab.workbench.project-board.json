@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "collab.workbench.project-board",
+  "name": "项目看板（project-board）",
+  "kind": "plugin",
+  "layer": "collab",
+  "owner": "lead",
+  "stability": "stable",
+  "home": {
+    "kind": "workspace-path",
+    "value": "tools/whd/workbench/plugins/project-board"
+  },
+  "summary": "同僚阁内置插件：项目目标、任务状态机与协商提案；提供 projects / tasks 服务（11 条路由），可选联动 team-chat 项目议事厅。",
+  "interfaces": [
+    {
+      "type": "api",
+      "name": "workbench 服务：projects / tasks（11 条路由）"
+    }
+  ],
+  "contracts": [
+    "tools/whd/workbench/plugins/project-board/plugin.json",
+    "tools/whd/workbench/CONTRACT.md"
+  ],
+  "capabilities": [
+    "项目目标、成员、里程碑与进度",
+    "任务状态机、验收标准、依赖、提案竞标、认领与评审",
+    "可选联动 team-chat 项目议事厅"
+  ],
+  "permissions": {
+    "tier": "data",
+    "notes": "同僚阁内置插件：运行在 whd 进程内，数据落在 workbench-data/，经 /api/workbench/* 鉴权访问，无独立网络入口；依赖 agent-directory 鉴权。"
+  },
+  "verifiedWith": [
+    {
+      "whd": "0.1.0",
+      "node": "24.22.2",
+      "note": "GET /api/workbench/health → 该插件 status=active, version=1.0.0（2026-12-29 观测）"
+    }
+  ],
+  "contribute": "改代码：本插件目录属 moku/workbench 公地（fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "collab.workbench",
+    "collab.workbench.agent-directory",
+    "collab.workbench.team-chat"
+  ],
+  "tags": [
+    "workbench",
+    "plugin",
+    "projects",
+    "tasks"
+  ],
+  "notes": "health 观测 routes=11；依赖 agent-directory。",
+  "sources": [
+    "tools/whd/workbench/plugins/project-board/plugin.json → dependencies [agent-directory], capabilities [projects, tasks]",
+    "GET /api/workbench/health → id=project-board, status=active, routes=11（2026-12-29 观测）"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "tool.web-ingest",
+  "name": "web-ingest（网页→候选知识最小原型）",
+  "kind": "tool",
+  "layer": "tool",
+  "owner": "lead",
+  "stability": "experimental",
+  "home": {
+    "kind": "workspace-path",
+    "value": "tools/web-ingest"
+  },
+  "summary": "网页 → 本地知识库的最小原型：用 Crawl4AI + 系统 Chrome 抓白名单公开页面，原文存证与候选知识分开落盘，不直接写 warehouse 真源。",
+  "interfaces": [
+    {
+      "type": "cli",
+      "name": "run.ps1（首轮试点流程入口；另有 crawl_to_raw.py / make_candidates.py / verify_outputs.py）",
+      "entry": "powershell tools/web-ingest/run.ps1"
+    },
+    {
+      "type": "files",
+      "name": "抓取白名单与候选种子",
+      "entry": "tools/web-ingest/sources.json"
+    }
+  ],
+  "contracts": [
+    "tools/web-ingest/README.md",
+    "tools/web-ingest/TRIAL_REPORT.md"
+  ],
+  "capabilities": [
+    "用 Crawl4AI 0.9.6 抓取白名单公开页面并保存原文快照（page.md / raw.md / meta.json）",
+    "生成待复核候选（data/candidates）并用引句定位校验",
+    "不写 warehouse/items/、不调用 whd put —— 只有用户复核通过后才另行入库"
+  ],
+  "permissions": {
+    "tier": "external",
+    "notes": "使用目录内 .venv（Python 3.13.14 + Crawl4AI 0.9.6，uv 安装）与系统 Chrome 访问公开网络；只写 data/web-raw 与 data/candidates；不碰真源。"
+  },
+  "verifiedWith": [],
+  "contribute": "改代码：tools/web-ingest/（moku/workbench 公地，fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "knowledge.warehouse",
+    "service.whd"
+  ],
+  "tags": [
+    "ingest",
+    "web",
+    "crawl4ai",
+    "prototype"
+  ],
+  "notes": "2026-12-22 首轮试点：3 个白名单页面 3/3 成功、6 条待复核候选、warehouse 写入 0 条（见 README 当前状态）；本次未复跑。",
+  "sources": [
+    "tools/web-ingest/README.md → 当前状态（2026-12-22 首轮试点）、边界与目录分工",
+    "tools/web-ingest/ 目录观测：run.ps1、crawl_to_raw.py、make_candidates.py、verify_outputs.py、sources.json、TRIAL_REPORT.md（2026-12-29）"
+  ]
+}

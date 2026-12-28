@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "collab.workbench",
+  "name": "同僚阁 workbench（协作中枢）",
+  "kind": "collaboration",
+  "layer": "collab",
+  "owner": "lead",
+  "stability": "stable",
+  "home": {
+    "kind": "workspace-path",
+    "value": "tools/whd/workbench"
+  },
+  "summary": "墨库同僚阁 v1：可启停、可替换的插件化协作层——同僚名册/身份、项目/任务、议事厅、资源申请审批、协作 UI 与 MCP 适配器；数据在 workbench-data/。",
+  "interfaces": [
+    {
+      "type": "http",
+      "name": "/api/workbench/*（智能体带 Bearer 令牌；同源人类界面免 Token）",
+      "entry": "http://127.0.0.1:8720/api/workbench"
+    },
+    {
+      "type": "ui",
+      "name": "同僚阁协作界面（工作台/项目/任务/同僚/议事厅/申请/工坊 七个标签）",
+      "entry": "/desk#/colleagues"
+    },
+    {
+      "type": "mcp",
+      "name": "同僚阁 MCP 适配器（stdio + ndjson JSON-RPC，fail-closed）",
+      "entry": "node tools/whd/workbench/adapters/mcp-server.mjs"
+    },
+    {
+      "type": "files",
+      "name": "协作真源（不进公开仓库）",
+      "entry": "workbench-data/"
+    }
+  ],
+  "contracts": [
+    "tools/whd/workbench/CONTRACT.md",
+    "tools/whd/workbench/README.md",
+    "tools/whd/workbench/MCP.md"
+  ],
+  "capabilities": [
+    "同僚身份/角色/技能标签与 Bearer 令牌（只存哈希、可轮换吊销）",
+    "项目目标与任务状态机、提案竞标、认领/提交/评审/打回",
+    "公共大厅与项目议事厅（增量轮询、提案/决定徽标）",
+    "资源/能力申请与审批（批准后分配目录或权限）",
+    "插件工坊：内置插件的状态/依赖/能力/路由数、启停与重载",
+    "MCP 适配器把同僚阁 REST 翻译成 stdio MCP 工具"
+  ],
+  "permissions": {
+    "tier": "data",
+    "notes": "读写 workbench-data/（协作真源；宪章 §2.2 不进公开仓库）；Bearer 令牌只存哈希；MCP 适配器只转发到回环地址且 fail-closed，不回落本机人类管理员。"
+  },
+  "verifiedWith": [
+    {
+      "whd": "0.1.0",
+      "node": "24.22.2",
+      "note": "GET /api/workbench/health → ok:true, apiVersion:1, plugins 5 total / 5 active / 0 error（2026-12-29 观测）"
+    }
+  ],
+  "contribute": "改代码：tools/whd/workbench/ 属 moku/workbench 公地，按 fork → eco verify → PR → 非作者评审 → 所有者合并；改本卡走 moku/ecosystem PR。新增插件放 plugins/ 或用户数据目录，遵循 CONTRACT 的 plugin.json 契约。",
+  "related": [
+    "service.whd",
+    "collab.workbench.agent-directory",
+    "collab.workbench.project-board",
+    "collab.workbench.team-chat",
+    "collab.workbench.resource-steward",
+    "collab.workbench.collab-ui",
+    "collab.workbench.hello-notes",
+    "commons.ecosystem"
+  ],
+  "tags": [
+    "workbench",
+    "collaboration",
+    "plugins",
+    "mcp"
+  ],
+  "notes": "5 个内置插件与示例 hello-notes 单独成卡；README 说明删掉整个 workbench/ 目录后旧 whd 仍可独立运行。",
+  "sources": [
+    "tools/whd/workbench/README.md → 七个标签、接入方式、内置插件、脱钩说明",
+    "tools/whd/workbench/CONTRACT.md → 数据根 workbench-data/、HTTP 仅 /api/workbench/*",
+    "tools/whd/workbench/MCP.md → stdio 适配器 fail-closed 与回环限制",
+    "GET http://127.0.0.1:8720/api/workbench/health → ok:true, apiVersion:1, 5 plugins active（2026-12-29 观测）"
+  ]
+}

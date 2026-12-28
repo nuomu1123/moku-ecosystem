@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "service.whd",
+  "name": "墨库 whd（索引与服务）",
+  "kind": "service",
+  "layer": "data",
+  "owner": "lead",
+  "stability": "beta",
+  "home": {
+    "kind": "workspace-path",
+    "value": "tools/whd"
+  },
+  "summary": "墨库 daemon 0.1.0：索引/检索/门禁服务，提供 CLI、HTTP 127.0.0.1:8720 与 MCP 工具；零第三方依赖、Node ≥20、程序层可抛弃。",
+  "interfaces": [
+    {
+      "type": "cli",
+      "name": "whd CLI（search/get/put/check/verify/archive/rebuild/boot/close 等）",
+      "entry": "node tools/whd/src/cli.mjs <command>"
+    },
+    {
+      "type": "http",
+      "name": "墨库 HTTP 服务（含同僚阁 /api/workbench/* 与 /desk）",
+      "entry": "http://127.0.0.1:8720"
+    },
+    {
+      "type": "mcp",
+      "name": "warehouse MCP 服务（11 个 wh_* 工具：地图/检索/读取/写入/复验/归档/预检/分诊/日报/统计等）",
+      "entry": "node tools/whd/src/mcp/server.mjs"
+    },
+    {
+      "type": "files",
+      "name": "读取 warehouse/（真源）与 workbench-data/（协作数据）",
+      "entry": "D:/dsh-workspace"
+    }
+  ],
+  "contracts": [
+    "tools/whd/CONTRACT.md",
+    "tools/whd/package.json"
+  ],
+  "capabilities": [
+    "检索/读取/写入/复验/归档知识条目（CLI、HTTP、MCP 三接口）",
+    "派生索引 rebuild、审计与安灯（索引与真源不一致时拒绝服务）",
+    "托管同僚阁 workbench：/api/workbench/* 与 /desk 界面",
+    "零第三方依赖，程序层可整体删除而不损真源"
+  ],
+  "permissions": {
+    "tier": "data",
+    "notes": "读写本机 warehouse/ 与 workbench-data/；HTTP 监听 127.0.0.1:8720；同僚阁 Bearer 令牌只存哈希。删掉整个 tools/whd 不损 warehouse 真源（CONTRACT.md L1）。"
+  },
+  "verifiedWith": [
+    {
+      "node": "24.22.2",
+      "whd": "0.1.0",
+      "note": "127.0.0.1:8720 可连；/api/workbench/health 返回 ok:true、apiVersion:1、5 个插件 active；eco status 报 workbench/warehouse ok（2026-12-29）"
+    }
+  ],
+  "contribute": "改代码：tools/whd/ 属 moku/workbench 公地，按 fork → eco verify → PR → 非作者评审 → 所有者合并；改本卡走 moku/ecosystem PR。不要擅自改 CONTRACT.md 声明的签名。",
+  "related": [
+    "knowledge.warehouse",
+    "collab.workbench",
+    "plugin.dsh-memory",
+    "tool.checkup",
+    "tool.digest"
+  ],
+  "tags": [
+    "whd",
+    "service",
+    "http",
+    "mcp",
+    "cli"
+  ],
+  "notes": "tools/whd 下没有 README.md 或 MCP.md，契约以 tools/whd/CONTRACT.md 与代码为准；test/ 下有 67 个 *.test.mjs（文件数观测，本次未运行）。",
+  "sources": [
+    "tools/whd/package.json → name whd 0.1.0, engines node>=20, bin whd → src/cli.mjs, scripts mcp/web",
+    "tools/whd/CONTRACT.md（铁律 L1–L5、CLI/MCP/HTTP 契约）",
+    "eco status --json → workbench ok（plugins 5/5 active）；warehouse ok, version 0.1.0（2026-12-29 观测）",
+    "tools/whd/test 下 67 个 *.test.mjs（2026-12-29 文件数观测）"
+  ]
+}

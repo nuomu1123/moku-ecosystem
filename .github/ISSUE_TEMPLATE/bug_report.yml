@@ -1,0 +1,36 @@
+name: 问题报告
+description: 报告生态仓库中的缺陷（请勿粘贴任何凭据或个人数据）
+title: "[bug] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。**请勿在 Issue 中粘贴令牌、私钥、Cookie、密码或个人数据**；如涉及安全/底线问题，请不要公开贴细节，改为私下联系所有者。
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 实际结果与期望结果分别是什么？
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤或证据
+      description: 命令、脱敏后的输出、相关文件路径或 Git 提交
+      placeholder: |
+        1. 运行 `node tools/eco/bin/eco.mjs ...`
+        2. 观察到的输出（已脱敏）
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      placeholder: "Windows 11 / Node v24.x / git 2.5x"
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: 已知边界与建议
+      description: 你觉得可能的原因、绕过方式或修复建议

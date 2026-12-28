@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.dsh-memory-fortress-plus",
+  "name": "记忆堡垒增强（dsh-memory-fortress-plus）",
+  "kind": "plugin",
+  "layer": "host",
+  "owner": "lead",
+  "stability": "experimental",
+  "home": {
+    "kind": "workspace-path",
+    "value": "plugins/dsh-memory-fortress-plus"
+  },
+  "summary": "基于 dsh-memory-fortress 的 host 源码、重写适配 DSH 0.2.x 前端记忆界面的实验插件（当前未在 desktop profile 启用）。",
+  "interfaces": [
+    {
+      "type": "package",
+      "name": "dsh-memory-fortress-plus@0.1.0（main=./lib/entry.js，dsh.bundle.patch）"
+    },
+    {
+      "type": "package",
+      "name": "导出子入口：memory-evolve / graph-memory / status-pill / client"
+    }
+  ],
+  "contracts": [
+    "plugins/dsh-memory-fortress-plus/package.json（无 README，只有清单可作契约）"
+  ],
+  "capabilities": [
+    "前端的记忆界面（基于 dsh-memory-fortress 源码重写）",
+    "导出 memory-evolve / graph-memory / status-pill 等子模块入口"
+  ],
+  "permissions": {
+    "tier": "trusted-worker",
+    "notes": "若挂载会在 DSH 宿主内运行并暴露客户端界面；本机 desktop profile 的 dsh.profile.bundles 未包含它（2026-12-29 观测），当前未启用。"
+  },
+  "verifiedWith": [],
+  "contribute": "改 plugins/dsh-memory-fortress-plus/（moku/workbench 公地：fork → eco verify → PR → 非作者评审 → 所有者合并）；启用前先补 README/兼容测试并更新本卡。",
+  "related": [
+    "host.dsh",
+    "plugin.dsh-memory"
+  ],
+  "tags": [
+    "memory",
+    "dsh-plugin",
+    "unmounted"
+  ],
+  "notes": "未启用：desktop profile 的 dsh.profile.bundles 不含它；目录里没有 README，仅有 package.json / cordis.patch.yml / lib / node_modules。描述写明适配 DSH 0.2.x，当前宿主为 0.4.0-rc.1，勿直接启用。",
+  "sources": [
+    "plugins/dsh-memory-fortress-plus/package.json → version 0.1.0，description，exports（entry.js / memory-evolve / graph-memory / status-pill / client）",
+    "C:/Users/nuomu/.dsh/profiles/desktop/package.json → dsh.profile.bundles 无此项（2026-12-29 观测）",
+    "目录清单：lib、node_modules、cordis.patch.yml、package.json（无 README）"
+  ]
+}

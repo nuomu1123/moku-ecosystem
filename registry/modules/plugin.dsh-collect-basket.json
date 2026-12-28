@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.dsh-collect-basket",
+  "name": "收集小筐（dsh-collect-basket）",
+  "kind": "plugin",
+  "layer": "host",
+  "owner": "lead",
+  "stability": "beta",
+  "home": {
+    "kind": "workspace-path",
+    "value": "plugins/dsh-collect-basket"
+  },
+  "summary": "Host-only 本地 bundle：给当前对话（主/子代理共享）一个小筐，自动登记成果，并提供同源只读 HTTP API 给侧边小筐 UI 与 /desk 活页板。",
+  "interfaces": [
+    {
+      "type": "tool",
+      "name": "basket_add / basket_list（主代理与子代理共享）"
+    },
+    {
+      "type": "http",
+      "name": "同源只读 API：/api/collect-basket/{health,session/:id,items,artifacts}（宿主 webServer 承载）"
+    },
+    {
+      "type": "files",
+      "name": "追加式事件日志与原子重建的成果投影",
+      "entry": "C:/Users/nuomu/.dsh/collect-basket/events.jsonl 与 artifacts.json"
+    },
+    {
+      "type": "package",
+      "name": "@local/dsh-collect-basket@0.1.0（dsh.bundle.patch=./cordis.patch.yml）"
+    }
+  ],
+  "contracts": [
+    "plugins/dsh-collect-basket/README.md",
+    "plugins/dsh-collect-basket/package.json"
+  ],
+  "capabilities": [
+    "主代理与子代理共享对话小筐（basket_add / basket_list）",
+    "追加式事件日志 events.jsonl 与原子重建的 artifacts.json 成果投影",
+    "同源只读 HTTP API（health/session/artifacts）供 UI 与活页板消费",
+    "给 path 自动按 artifact 登记并去重（只登记路径不读文件）"
+  ],
+  "permissions": {
+    "tier": "trusted-worker",
+    "notes": "宿主内运行；读写 C:/Users/nuomu/.dsh/collect-basket/；在宿主 webServer 挂同源只读端点（GET/HEAD/OPTIONS）；不联网、秘密只写变量名。"
+  },
+  "verifiedWith": [
+    {
+      "dsh": "0.4.0-rc.1",
+      "note": "观测到已挂载且当前会话工具面有 basket_add / basket_list；未做本轮功能回归（2026-12-29）"
+    }
+  ],
+  "contribute": "改 plugins/dsh-collect-basket/（moku/workbench 公地：fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "host.dsh",
+    "plugin.dsh-basket-dock"
+  ],
+  "tags": [
+    "artifacts",
+    "basket",
+    "dsh-plugin",
+    "http"
+  ],
+  "notes": "README 说明了存储边界（events.jsonl 追加、坏行跳过、尾部 8 MiB 上限、最多 5000 条）。事件日志不要手动删除（AGENTS.md §5）。",
+  "sources": [
+    "plugins/dsh-collect-basket/README.md → 工具、/api/collect-basket 端点、存储路径与限制",
+    "C:/Users/nuomu/.dsh/profiles/desktop/package.json → dsh.profile.bundles 含 @local/dsh-collect-basket",
+    "当前会话工具面存在 basket_add / basket_list（2026-12-29）"
+  ]
+}

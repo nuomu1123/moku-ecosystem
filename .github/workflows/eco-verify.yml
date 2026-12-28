@@ -1,0 +1,48 @@
+name: eco-verify
+
+# 门禁契约（docs/ARCHITECTURE.md §6）：
+# - 零 npm 依赖，不依赖本地 Forge（3300）、同僚阁（8720）、gh CLI 或任何秘密；
+# - 仅运行 `node tools/eco/bin/eco.mjs verify --ci`（退出码 0 通过 / 非 0 失败）。
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eco-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: eco-verify (Node 24)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # eco verify --ci 只需要工作树；保留完整历史便于后续受保护路径/diff 检查
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Show toolchain versions
+        run: |
+          node --version
+          git --version
+
+      - name: Check eco CLI entry
+        run: test -f tools/eco/bin/eco.mjs
+
+      - name: Run eco verify --ci
+        run: node tools/eco/bin/eco.mjs verify --ci

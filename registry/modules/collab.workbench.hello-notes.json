@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "collab.workbench.hello-notes",
+  "name": "你好便笺（hello-notes 外部示例）",
+  "kind": "plugin",
+  "layer": "collab",
+  "owner": "community",
+  "stability": "experimental",
+  "home": {
+    "kind": "workspace-path",
+    "value": "tools/whd/workbench/examples/hello-notes"
+  },
+  "summary": "非内置的最小外部示例插件：ping 计数落在 ctx.store，审计只记元数据，停用时演示 ctx.onCleanup。",
+  "interfaces": [
+    {
+      "type": "api",
+      "name": "workbench 插件能力：examples:hello-notes（经插件机制暴露）"
+    }
+  ],
+  "contracts": [
+    "tools/whd/workbench/examples/hello-notes/plugin.json",
+    "tools/whd/workbench/examples/hello-notes/README.md"
+  ],
+  "capabilities": [
+    "最小外部插件示例：ping 计数落 ctx.store",
+    "演示 ctx.onCleanup 清理与只记元数据的审计"
+  ],
+  "permissions": {
+    "tier": "data",
+    "notes": "示例插件；位于 examples/ 而非内置 plugins/；本次观测未在 health 的 5 个 active 插件中出现，属未启用示例。"
+  },
+  "verifiedWith": [],
+  "contribute": "外部示例；改它在 moku/ecosystem 走 PR（fork → eco verify → 非作者评审 → 所有者合并），或复制到自己的 <id>/space 实验。",
+  "related": [
+    "collab.workbench"
+  ],
+  "tags": [
+    "workbench",
+    "plugin",
+    "example",
+    "external"
+  ],
+  "notes": "未启用示例：health 返回的 5 个 active 插件均为内置插件，不含 hello-notes。",
+  "sources": [
+    "tools/whd/workbench/examples/hello-notes/plugin.json（id hello-notes, version 1.0.0, capabilities [examples:hello-notes]）",
+    "tools/whd/workbench/examples/hello-notes/README.md",
+    "GET /api/workbench/health → plugins 只有 5 个内置插件（2026-12-29 观测）"
+  ]
+}

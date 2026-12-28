@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.dsh-pkg-guard",
+  "name": "开源包体检（dsh-pkg-guard）",
+  "kind": "plugin",
+  "layer": "host",
+  "owner": "lead",
+  "stability": "beta",
+  "home": {
+    "kind": "workspace-path",
+    "value": "plugins/dsh-pkg-guard"
+  },
+  "summary": "开源包与二进制体检工具插件：只采集事实与证据（发布史/漏洞/仓库健康/README 注入/源码可疑模式），不安装不执行被检查对象。",
+  "interfaces": [
+    {
+      "type": "tool",
+      "name": "pkg_inspect / pkg_source_scan / pkg_compare / pkg_evidence / bin_identify / bin_capabilities"
+    },
+    {
+      "type": "package",
+      "name": "dsh-pkg-guard@0.1.0（main=lib/index.js，dsh.bundle.patch=./cordis.patch.yml）"
+    }
+  ],
+  "contracts": [
+    "plugins/dsh-pkg-guard/README.md",
+    "plugins/dsh-pkg-guard/package.json"
+  ],
+  "capabilities": [
+    "查询开源包元数据、发布史、OSV 漏洞/恶意记录、Scorecard 与仓库活跃度",
+    "下载源码归档到临时目录并扫描提示词注入与可疑行为模式（不执行）",
+    "同类候选并排对比与历史证据回看",
+    "本地二进制格式/导入表能力推断（只读文件，不执行）"
+  ],
+  "permissions": {
+    "tier": "trusted-worker",
+    "notes": "宿主内工具插件；会访问公开 registry/OSV 等 API，并把源码包下载到临时目录扫描（不安装、不执行被检查代码）；bin_* 只读本地文件。秘密只写变量名。"
+  },
+  "verifiedWith": [
+    {
+      "dsh": "0.4.0-rc.1",
+      "note": "观测到已挂载且当前会话工具面有 pkg_* 与 bin_* 工具；未做本轮功能回归（2026-12-29）"
+    }
+  ],
+  "contribute": "改 plugins/dsh-pkg-guard/（moku/workbench 公地：fork → eco verify → PR → 非作者评审 → 所有者合并）；改本卡走 moku/ecosystem PR。",
+  "related": [
+    "host.dsh"
+  ],
+  "tags": [
+    "security",
+    "package-audit",
+    "dsh-plugin"
+  ],
+  "notes": "desktop profile 的 dsh.profile.bundles 含 dsh-pkg-guard；package.json 的 dsh.compatibility.dshReleases 写的是 0.2.x，而当前宿主为 0.4.0-rc.1——兼容声明可能滞后，使用时以实测为准。",
+  "sources": [
+    "plugins/dsh-pkg-guard/README.md → 工具表与“只采集事实、不安装不执行”边界",
+    "plugins/dsh-pkg-guard/package.json → version 0.1.0，dsh.bundle.patch，dsh.compatibility.dshReleases 0.2.1-rc.2/0.2.0-rc.2",
+    "C:/Users/nuomu/.dsh/profiles/desktop/package.json → dsh.profile.bundles 含 dsh-pkg-guard",
+    "当前会话工具面存在 pkg_inspect / pkg_source_scan / bin_identify 等（2026-12-29）"
+  ]
+}

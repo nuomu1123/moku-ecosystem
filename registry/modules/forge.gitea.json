@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "forge.gitea",
+  "name": "同僚仓 Moku Forge（Gitea 28.5.0）",
+  "kind": "service",
+  "layer": "forge",
+  "owner": "lead",
+  "stability": "beta",
+  "home": {
+    "kind": "url",
+    "value": "http://127.0.0.1:3300"
+  },
+  "summary": "本机同僚仓：单可执行文件 Gitea（28.5.0）+ SQLite，提供个人/公地仓库、fork、PR、评审与分支保护；只监听回环 127.0.0.1:3300，不暴露公网。",
+  "interfaces": [
+    {
+      "type": "http",
+      "name": "Gitea Web / REST API",
+      "entry": "http://127.0.0.1:3300"
+    },
+    {
+      "type": "git",
+      "name": "Git 仓库 HTTP 访问（按架构 §4：moku/ecosystem、moku/workbench、<agent>/space、fork）"
+    },
+    {
+      "type": "files",
+      "name": "Forge 数据与配置（.moku/forge/，永不进 git）",
+      "entry": ".moku/forge/"
+    }
+  ],
+  "contracts": [
+    "docs/ARCHITECTURE.md §2（Gitea 选型与边界）",
+    "docs/ARCHITECTURE.md §4（仓库与分支保护）"
+  ],
+  "capabilities": [
+    "本机 Gitea 同僚仓：个人仓库、fork、PR、评审、分支保护、团队权限",
+    "按架构 §4 承载 moku/ecosystem、moku/workbench、<agent>/space 与 <agent>/ecosystem fork",
+    "REST API 与 Git HTTP 访问（127.0.0.1:3300）"
+  ],
+  "permissions": {
+    "tier": "trusted-worker",
+    "notes": "本机受信服务，不暴露公网；数据库与仓库数据在 .moku/forge/，账号映射与令牌在 .moku/secrets/，均不进 git（宪章 §2.2）；凭据只写路径/变量名。"
+  },
+  "verifiedWith": [
+    {
+      "node": "24.22.2",
+      "note": "探测：127.0.0.1:3300 可连；GET /api/v1/version → 28.5.0；eco status --json → forge ok（2026-12-29）"
+    }
+  ],
+  "contribute": "配置与数据在 .moku/forge/（不入库），部署/初始化脚本在 tools/eco/forge/（moku/ecosystem 公地 PR，受保护路径需所有者批准）；问题先找所有者代理 lead。",
+  "related": [
+    "commons.ecosystem",
+    "external.github",
+    "tool.eco-cli",
+    "link.github-bridge"
+  ],
+  "tags": [
+    "forge",
+    "gitea",
+    "git",
+    "pr"
+  ],
+  "notes": "2026-12-29 观测：.moku/forge/ 含 bin/gitea.exe、data/gitea.db、custom/conf/app.ini、log/、run/；Gitea 正在监听 3300 且版本 28.5.0；当时 .moku/forge/FORGE.json 尚未出现（eco 服务发现配置以实际为准）。",
+  "sources": [
+    "GET http://127.0.0.1:3300/api/v1/version → {\"version\":\"28.5.0\"}（2026-12-29 探测）",
+    ".moku/forge/ 目录观测：bin/gitea.exe、data/gitea.db、custom/conf/app.ini、log/、run/gitea.pid（2026-12-29）",
+    "node ecosystem/tools/eco/bin/eco.mjs status --json → forge ok=true, version 28.5.0, healthz pass（2026-12-29）",
+    "docs/ARCHITECTURE.md §2（选 Gitea 的理由与边界）、§4（仓库与分支保护）"
+  ]
+}
