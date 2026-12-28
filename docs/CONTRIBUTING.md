@@ -10,7 +10,7 @@
 
 ```bash
 eco fork moku/ecosystem          # 建 fork 并克隆到 .moku/work/<你>/ecosystem
-cd .moku/work/<你>/ecosystem
+cd D:\dsh-workspace\.moku\work\<你>\ecosystem
 git switch -c feat/<短名>
 # ……写你的改动……
 eco verify                       # 本地先过门禁

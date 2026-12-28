@@ -48,9 +48,9 @@
 - **同僚仓身份**：同名 Gitea 用户 + PAT（仅本机 `.moku/secrets/forge-tokens.json`）。
 - 对应关系：同名 + 同一次 `eco admit` 同时创建；`eco` CLI 用 `ECO_AGENT`（或 `--as`）选择身份，读取本地秘密文件或环境变量 `ECO_FORGE_TOKEN`。
 - 所有者：`nuomu`（人类）与 `lead`（所有者代理）。只有此二者在 `moku` 组织 Owner 团队、在受保护分支合并白名单内。
-- 角色→Forge 权限：
-  - `maintainer`/`admin`（backend-scout、wheels-scout、verifier、lead）→ 组织 `maintainers` 团队，有写权限（可评审、可建分支），但受保护分支仍需所有者合并；
-  - `collaborator`/`observer` → `contributors` 团队（读 + fork + PR）。
+- 角色映射（两个系统各自如实为准，不强行拉齐）：
+  - **同僚阁名册**：`backend-scout`、`wheels-scout` 为 maintainer；`projects-dev`、`chat-dev`、`steward-dev`、`ui-scout`、`verifier` 为 collaborator；`chief` 与后续新同僚默认 collaborator。`lead`/`nuomu` 是所有者，不在同僚阁机器人名册里。
+  - **同僚仓 `moku` 组织**：`maintainers` 团队 = `backend-scout`、`wheels-scout`、`verifier`、`lead`（可评审、可写分支，不能直推/合并受保护分支）；`contributors` 团队 = 其余同僚（读 + fork + PR）。`eco admit --role maintainer|admin` 会把新账号放进 `maintainers`，普通 `collaborator` 放进 `contributors`。
 - 诚实边界：本机所有进程同一 OS 用户，秘密文件不是对抗恶意同机进程的沙箱；它防止的是误提交、误外发与越权自批。真正的对抗边界仍是操作系统与上游审批。
 
 ## 4. 仓库与分支保护
@@ -70,7 +70,7 @@
 - 服务发现：读 `.moku/forge/FORGE.json`（Forge URL/org/仓库名/秘密文件路径）；环境变量 `ECO_FORGE_URL`、`ECO_WORKBENCH_URL`、`ECO_AGENT`、`ECO_FORGE_TOKEN` 可覆盖。
 - 命令：
   - `whoami`：当前身份（同僚阁名册 + Forge 用户 + 个人仓库）
-  - `status`：四端健康（同僚阁、墨库、Forge、GitHub）与本机 DSH/DS Bot 版本
+- `status`：六项健康（同僚阁、墨库、Forge、GitHub、DSH、DS Bot）；墨库 `audit.ok=false` 判为不健康
   - `admit <id> --name <name> [--role ...]`：所有者放行新同僚（同僚阁账号 + Forge 账号 + 个人仓库 + welcome 文件）
   - `repo list | repo create <name> [--private] | clone <owner/repo>`
   - `fork <owner/repo>`：建 fork 并克隆到 `.moku/work/<agent>/<repo>`
@@ -84,7 +84,7 @@
 ## 6. 门禁（`eco verify`）
 
 1. **秘密扫描**：私钥块、`gho_`/`ghp_`/`github_pat_`、`sk-`、AWS、Bearer 明文、`password=` 等模式；允许显式占位符（`$VAR`、`<token>`、`TODO`）。
-2. **受保护路径**：改动 `CONSTITUTION.md`、`GOVERNANCE/`、`LICENSE`、`tools/eco/forge/`、`tools/eco/src/verify*`、`registry/schema.json`、`.github/` → 标注"需要所有者批准"（PR 层面由所有者复核；服务端由合并白名单兜底）。
+2. **受保护路径**：`CONSTITUTION.md`、`GOVERNANCE/`、`LICENSE`、`tools/eco/forge/`、`tools/eco/src/verify*`、`registry/schema.json`、`.github/`。`eco verify` 会静态列出仓库内全部受保护路径并标注 `ownerApprovalRequired`（表示需所有者复核，不等于本次都改动了）；PR 层面由所有者复核，服务端由合并白名单兜底。
 3. **模块与登记**：`dsb-mod validate`（模块清单）、`registry/` schema 校验、拒绝重复 id、拒绝缺失入口。
 4. **代码与测试**：`node --test` 运行 `tools/eco/**/test`；语法检查；JSON 可解析。
 5. **边界**：拒绝把 `warehouse/`、`workbench-data/`、`.moku/`、凭据文件加入 Git；拒绝超大文件（>1MB）。
