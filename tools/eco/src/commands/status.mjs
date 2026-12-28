@@ -47,6 +47,28 @@ function classifyGhFailure(text) {
   return { reachable: false, reason: `gh 命令失败：${redactSecrets(first).slice(0, 160)}` };
 }
 
+/**
+ * 墨库 warehouse 健康判定：服务可达 ≠ 健康；审计契约失败（audit.ok=false）必须让 ok=false，
+ * 否则会出现"仓库 ✓ OK"却实际停线的假绿灯。
+ */
+export function evaluateWarehouseHealth(h, stats, base = {}) {
+  const auditOk = h?.audit?.ok ?? null;
+  const healthy = Boolean(h?.ok) && auditOk !== false;
+  return {
+    ...base,
+    ok: healthy,
+    count: h?.count ?? stats?.total ?? null,
+    version: h?.version ?? null,
+    audit: auditOk,
+    byStatus: stats?.byStatus ?? null,
+    ...(healthy ? {} : {
+      error: h?.ok
+        ? '审计未通过（/api/health audit=false；运行 node tools/whd/src/cli.mjs audit 查看停线项）'
+        : '健康检查返回 ok=false',
+    }),
+  };
+}
+
 function probeGitHub(cfg) {
   const auth = runGh(['auth', 'status'], 15000);
   if (auth.notFound) {
@@ -163,14 +185,7 @@ export async function run(args, ctx) {
     if (whHealthR.status === 'fulfilled') {
       const h = whHealthR.value || {};
       const stats = whStatsR.status === 'fulfilled' ? whStatsR.value : null;
-      return {
-        ...base,
-        ok: Boolean(h.ok),
-        count: h.count ?? stats?.total ?? null,
-        version: h.version ?? null,
-        audit: h.audit?.ok ?? null,
-        byStatus: stats?.byStatus ?? null,
-      };
+      return evaluateWarehouseHealth(h, stats, base);
     }
     if (whStatsR.status === 'fulfilled') {
       return { ...base, ok: true, count: whStatsR.value?.total ?? null, degraded: true };

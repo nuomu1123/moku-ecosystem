@@ -94,6 +94,8 @@ async function startAdmitMock(state) {
     if (method === 'GET' && m) {
       const u = decodeURIComponent(m[1]);
       if (u === 'nuomu' || !state.users.has(u)) return { status: 404, body: { message: 'user does not exist' } };
+      // 真实 Gitea：visibility=private 的用户对匿名请求返回 404，带管理员凭据才可见。
+      if (!authUser(req, state)?.admin) return { status: 404, body: { message: 'user does not exist' } };
       const rec = state.users.get(u);
       return { body: { login: u, username: u, email: rec.email } };
     }
@@ -164,6 +166,8 @@ async function startAdmitMock(state) {
       const actor = authUser(req, state);
       if (!actor) return { status: 401, body: { message: 'unauthorized' } };
       const full = `${actor.username}/${body.name}`;
+      const plan = state.repoCreatePlan?.shift();
+      if (plan === 'fail-not-created') return { status: 500, body: { message: 'NtCreateDirectoryObject 0xC0000022' } };
       if (state.repos.has(full)) return { status: 409, body: { message: 'repo exists' } };
       const repo = {
         name: body.name, full_name: full, owner: actor.username, private: Boolean(body.private),
@@ -172,6 +176,7 @@ async function startAdmitMock(state) {
       };
       state.repos.set(full, repo);
       state.contents.set(full, { 'README.md': `# ${body.name}\n` });
+      if (plan === 'fail-but-created') return { status: 500, body: { message: 'NtCreateDirectoryObject 0xC0000022' } };
       return { status: 201, body: repo };
     }
     m = p.match(/^\/api\/v1\/repos\/([^/]+)\/([^/]+)\/contents\/(.+)$/);
@@ -438,5 +443,46 @@ test('admit：中途失败报告停在哪一步与续跑提示；修复后 --res
     assert.equal(mock.filter('POST', '/api/workbench/agents/broken/rotate-token').length, 1);
     const welcome = JSON.parse(fs.readFileSync(path.join(secrets, 'welcome', 'broken.json'), 'utf8'));
     assert.equal(welcome.workbenchToken, [...state.workbenchTokens.entries()].find(([, id]) => id === 'broken')[0]);
+  } finally { await mock.close(); rmrf(ws); }
+});
+
+test('admit：建仓 5xx 恢复（已创建则查回复用 / 未创建最多重试一次）与 --resume 以管理员查私有用户不误报 409', async () => {
+  const state = createMockState();
+  const mock = await startAdmitMock(state);
+  const { ws, secrets } = setupWorkspace();
+  try {
+    const env = {
+      ECO_WORKSPACE: ws, ECO_FORGE_URL: mock.url, ECO_WORKBENCH_URL: mock.url,
+      ECO_FORGE_ADMIN_USER: 'nuomu', ECO_FORGE_ADMIN_PASSWORD: ADMIN_PASS,
+    };
+    state.repoCreatePlan = ['fail-but-created', 'fail-not-created'];
+
+    // 第一次建仓：服务端 500 但仓库已创建 → 只 1 次 POST，查回复用
+    let r = await runCliAsync(['admit', 'flaky1', '--name', '夹具一', '--as', 'lead', '--json'], { env });
+    assert.equal(r.code, 0, r.stderr + r.stdout);
+    assert.equal(state.users.has('flaky1'), true);
+    assert.equal(state.repos.has('flaky1/space'), true);
+
+    // 第二次建仓：服务端 500 且未创建 → 查 404 后仅重试 1 次成功（共 2 次 POST）
+    r = await runCliAsync(['admit', 'flaky2', '--name', '夹具二', '--as', 'lead', '--json'], { env });
+    assert.equal(r.code, 0, r.stderr + r.stdout);
+    assert.equal(state.repos.has('flaky2/space'), true);
+    assert.equal(state.repoCreatePlan.length, 0, '两种 5xx 情形各消耗一条计划');
+    const spaceCreates = mock.filter('POST', '/api/v1/user/repos').filter((x) => x.body?.name === 'space');
+    assert.equal(spaceCreates.length, 3, 'flaky1 1 次 + flaky2 2 次');
+
+    // 删除欢迎包后 --resume：Forge 私有用户对匿名不可见，必须用管理员查询；不应误报 409 / 重复建用户
+    fs.rmSync(path.join(secrets, 'welcome', 'flaky2.json'));
+    r = await runCliAsync(['admit', 'flaky2', '--name', '夹具二', '--as', 'lead', '--resume', '--json'], { env });
+    assert.equal(r.code, 0, r.stderr + r.stdout);
+    assert.equal(mock.filter('POST', '/api/v1/admin/users').length, 2, '只应有 flaky1/flaky2 两次建用户');
+    assert.equal(
+      mock.filter('POST', '/api/v1/user/repos').filter((x) => x.body?.name === 'space').length,
+      3,
+      '续跑应复用已有 space 仓库，不再 POST',
+    );
+    const welcome = JSON.parse(fs.readFileSync(path.join(secrets, 'welcome', 'flaky2.json'), 'utf8'));
+    assert.equal(welcome.id, 'flaky2');
+    assert.ok(welcome.workbenchToken && welcome.forgeToken);
   } finally { await mock.close(); rmrf(ws); }
 });

@@ -123,7 +123,7 @@ export async function run(args, ctx) {
   }
   let existingForge = null;
   try {
-    existingForge = await forge.getUser(id);
+    existingForge = await forge.getUser(id, admin);
   } catch (e) {
     if (e.status === 404) existingForge = null;
     else throw new CliError(`无法查询 Forge 用户 ${id}，未执行任何修改：${errText(e)}`);
@@ -296,14 +296,35 @@ export async function run(args, ctx) {
       repoNote = '复用已存在的个人仓库';
     } catch (e) {
       if (e.status !== 404) throw e;
-      repo = await forge.createRepo(userAuth, {
+      const repoBody = {
         name: 'space',
         private: true,
         auto_init: true,
         default_branch: 'main',
         description: `${name} 的个人创作空间`,
-      });
-      repoNote = '已创建私有个人仓库';
+      };
+      try {
+        repo = await forge.createRepo(userAuth, repoBody);
+        repoNote = '已创建私有个人仓库';
+      } catch (createErr) {
+        if (!(createErr.status >= 500)) throw createErr;
+        // Windows/MSYS 下 Gitea 建仓偶发 500，且 5xx 时仓库可能已经建成。
+        // 先等片刻查一次：存在则复用；确实不存在才允许再 POST 一次（最多重试 1 次）。
+        await new Promise((r) => setTimeout(r, 600));
+        let recovered = null;
+        try {
+          recovered = await forge.getRepo(id, 'space', userAuth);
+        } catch (e2) {
+          if (e2.status !== 404) throw e2;
+        }
+        if (recovered) {
+          repo = recovered;
+          repoNote = '建仓返回 5xx 但仓库已存在，已复用';
+        } else {
+          repo = await forge.createRepo(userAuth, repoBody);
+          repoNote = '建仓首次返回 5xx，重试一次成功';
+        }
+      }
     }
     const branch = repo.default_branch || 'main';
     const readme = renderReadme(cfg, { id, name, role });
