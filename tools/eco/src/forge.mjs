@@ -102,8 +102,10 @@ export class ForgeClient {
     return this.req('GET', '/user', { auth });
   }
 
-  async getUser(username) {
-    return this.req('GET', `/users/${enc(username)}`);
+  async getUser(username, auth = null) {
+    // 注意：Gitea 中 visibility=private 的用户对匿名 GET /users/{name} 返回 404，
+    // 管理/续跑场景必须带管理员凭据查询，否则会把已存在用户误判为不存在（admit --resume 409）。
+    return this.req('GET', `/users/${enc(username)}`, { auth });
   }
 
   async listMyRepos(auth) {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { checkBannedPath, isProtectedPath, findProtectedPaths } from '../src/verify/policy.mjs';
 import { evaluateGhPolicy, tokenizeGhArgs, isProtectedGhRepo } from '../src/gh.mjs';
 import { evaluateMerge } from '../src/commands/merge.mjs';
+import { evaluateWarehouseHealth } from '../src/commands/status.mjs';
 
 test('禁止入库路径：正反例', () => {
   for (const p of [
@@ -175,4 +176,24 @@ test('merge 预检：按评审者最新状态判断（后来的批准可覆盖�
   const v2 = evaluateMerge({ pr: mkPr(), reviews: reviews2, identity: 'lead' });
   assert.equal(v2.ok, false);
   assert.ok(v2.reasons.some((r) => r.includes('REQUEST_CHANGES')));
+});
+
+test('status：墨库审计失败（audit.ok=false）必须判为不健康，不能假绿灯', () => {
+  const bad = evaluateWarehouseHealth({ ok: true, count: 2782, audit: { ok: false } }, { total: 2782, byStatus: { active: 600 } }, { url: 'http://127.0.0.1:8720' });
+  assert.equal(bad.ok, false);
+  assert.equal(bad.audit, false);
+  assert.match(bad.error, /审计未通过/);
+  assert.equal(bad.count, 2782);
+  // 服务本身 ok=false
+  const down = evaluateWarehouseHealth({ ok: false }, null, {});
+  assert.equal(down.ok, false);
+  assert.match(down.error, /健康检查返回 ok=false/);
+  // 审计通过（或接口没有返回 audit 字段）且服务 ok → 正常
+  const good = evaluateWarehouseHealth({ ok: true, count: 10, audit: { ok: true } }, null, {});
+  assert.equal(good.ok, true);
+  assert.equal(good.audit, true);
+  assert.equal('error' in good, false);
+  const noAudit = evaluateWarehouseHealth({ ok: true, count: 3 }, null, {});
+  assert.equal(noAudit.ok, true);
+  assert.equal(noAudit.audit, null);
 });
