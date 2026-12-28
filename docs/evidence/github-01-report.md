@@ -54,7 +54,7 @@
   - stderr：`To https://github.com/nuomu1123/moku-ecosystem.git |    ee9f7cd..6e72100  main -> main`
   - 说明：令牌 env 注入方式可用、`github.com` push 出口可用、本地 main 对 GitHub main 为快进；`--dry-run` 未写入远端。
 - 在干净的 `.moku/work/github/ecosystem` 测试克隆中验证过 `status.mjs --json` 的结构（`ok/source/branch/repo/remoteUrl/auth/repoInfo/transport/remoteMainSha/local/fetch/fastForwardPossible/errors`）。
-- 真实 `sync-push` 推送与 GitHub Actions 结果见第 7 节（待统一提交后补录）。
+- 真实 `sync-push` 推送与 GitHub Actions 结果见第 7 节。
 
 ## 5. import-pr 真实冒烟（GitHub PR #1 → 本地 Forge PR #2）
 
@@ -90,9 +90,51 @@
 - 本地二进制：尝试 `gh release download v2.4.2 --repo github/github-mcp-server --pattern "github-mcp-server_Windows_x86_64.zip"` 至临时目录，等待约 3 分钟无响应/超时后终止（GitHub release 资产出口问题）；**未下载成功、未运行 exe、未安装任何 MCP/插件**。资产存在性仅由 GitHub API 证实。
 - DSH / DS Bot：仅阅读本机安装包内文档（`@deepseek-ai/dsh-mcp-client` README、`dsh-doc` 的 MCP bundle 指南；ds-bot `ds-bot-plugin-dev/references/capabilities-and-mcp.md`），把要点写入 `docs/GITHUB.md`；**未修改现役 DSH profile / DS Bot 状态**。
 
-## 7. 真实 sync-push 推送与 GitHub Actions
+## 7. 真实推送与 GitHub Actions
 
-（待统一提交后补录：`sync-push --dry-run` / `sync-push` 输出、推送 SHA、`gh run list/view` 的 Actions 结果。）
+### 7.1 首次推送与 Actions（workflow @v4）
+
+- 所有者（lead）统一提交 `88bf106`（`feat(eco): 同僚仓部署、eco 统一 CLI 与门禁、32 张模块登记、GitHub 桥与公开镜像 CI`）并推送到 GitHub；实测 GitHub main 的 SHA 为 `88bf106f4f1cc553a839c79bf37946b51e851e2c`，工作流 `.github/workflows/eco-verify.yml` 已在仓库中。
+- GitHub Actions 自动触发 **run `52336350007`**（事件 `push`，分支 `main`，提交 `88bf106`）：
+  - 结论：**success**（`completed/success`，总耗时 19s；job `eco-verify (Node 24)` 11s，job id `161868053692`）；
+  - URL：<https://github.com/nuomu1123/moku-ecosystem/actions/runs/52336350007>；
+  - runner：`ubuntu-26.04`；`actions/setup-node@v4`（node-version 24）→ node `v24.24.0`、npm `11.21.3`；
+  - 日志（节选）：
+    ```text
+    [eco verify] root=/home/runner/work/moku-ecosystem/moku-ecosystem mode=git ownerApprovalRequired=true
+    PASS secrets — 未发现疑似秘密（扫描 121 个文件）
+    PASS forbidden-paths — 没有禁止入库的路径
+    PASS large-files — 没有超过 1 MiB 的文件
+    PASS json-parse — 34 个 JSON 文件均可解析
+    PASS protected-paths — 命中 25 个受保护路径，需所有者批准（ownerApprovalRequired=true）
+    PASS registry — 登记校验通过（validate.mjs 退出码 0）
+    PASS tests — node --test 通过（6 个文件，tests=34 pass=34 fail=0）
+    [eco verify] OK
+    ```
+  - 说明：Actions 环境没有 `.moku/`、8720、3300、gh，`eco verify --ci` 正常通过，符合「不依赖本地服务」约束。
+  - 唯一提示（非失败）：runner 注释 `Node.js 20 is deprecated... actions/checkout@v4, actions/setup-node@v4` 被强制运行在 Node 24。随后已将 workflow 升为 `actions/checkout@v7` 与 `actions/setup-node@v7`（已核实两个仓库均存在 `v7` tag；checkout 最新 release `v7.0.1`、setup-node 最新 release `v7.2.0`）。
+- 真实 `sync-push` 实推验证：按 lead 的统一流程，同步由 lead 在 Gitea PR #4 合并后用 `sync-push` 执行（见 7.2）；本报告初版时 `git push --dry-run`（env 注入认证）已验证可快进推送 `ee9f7cd..6e72100`，以及 `sync-push --dry-run` 在 up-to-date 状态下返回 0。
+
+### 7.2 v7 工作流验证（临时 PR #2）与第二次 Actions（PR #4 合并后同步触发）
+
+- 为提前验证升级后的工作流，按 lead 许可把同一工作流（仅 `@v4 → @v7` 两行差异）推到临时分支 `ci/node-v7-check`（基于 GitHub main `88bf106`，commit `2abbb6c`）并开临时 PR #2：<https://github.com/nuomu1123/moku-ecosystem/pull/2>。
+- `pull_request` 触发的 Actions **run `52337049562`**：结论 **success**；job `eco-verify (Node 24)` 成功（12s，job id `161870453776`）；运行页面无 Node.js 20 deprecated 注释。
+  - 日志：`Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)`、`'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)`；node `v24.24.0`；
+    ```text
+    [eco verify] root=/home/runner/work/moku-ecosystem/moku-ecosystem mode=git ownerApprovalRequired=true
+    PASS secrets — 未发现疑似秘密（扫描 121 个文件）
+    PASS forbidden-paths — 没有禁止入库的路径
+    PASS large-files — 没有超过 1 MiB 的文件
+    PASS json-parse — 34 个 JSON 文件均可解析
+    PASS protected-paths — 命中 25 个受保护路径，需所有者批准（ownerApprovalRequired=true）
+    PASS registry — 登记校验通过（validate.mjs 退出码 0）
+    PASS tests — node --test 通过（6 个文件，tests=34 pass=34 fail=0）
+    [eco verify] OK
+    ```
+  - URL：<https://github.com/nuomu1123/moku-ecosystem/actions/runs/52337049562>
+- 验证后已关闭 PR #2 并删除分支 `ci/node-v7-check`：`gh pr view 2` → `state=CLOSED`；GitHub 远端 branches 仅剩 `main`；临时克隆已删除。
+- PR #4（`feat/eco-v1-integration`，含本报告与 v7 工作流改动）合并到 Gitea `moku/ecosystem` 后，由 lead 用 `sync-push` 快进推送到 GitHub main 并触发第二次 `push main` Actions；该次 run 编号：待补（合并推送后补记）。
+- 备注：补写本节时主工作树在 `feat/eco-v1-integration` 分支（`1e0d4bf` 为 PR #4 最新提交）；本地 `main` 与 GitHub main 均为 `88bf106`。
 
 ## 8. 已知问题与限制
 
