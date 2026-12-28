@@ -484,7 +484,7 @@ test('submit 拒绝分支/脏工作区/verify 失败；merge 拒绝作者自合�
     const prNum = j.pr.number;
     const pr = ctx.state.pulls.find((x) => x.number === prNum);
     assert.ok(pr);
-    // 作者（lead 自写的 PR）不能被 lead 自合并：构造一个 author=lead 的 PR
+    // 作者=lead、已有非作者批准：所有者可以合并自己的 PR（但仍不允许自批）
     ctx.state.pulls.push({
       repo: 'moku/ecosystem', number: 99, title: 'lead 自己的 PR', body: '', state: 'open', merged: false, mergeable: true,
       user: { login: 'lead' }, head: { ref: 'feat/lead', sha: 'a'.repeat(40), label: 'lead:feat/lead' }, base: { ref: 'main', sha: '0'.repeat(40) },
@@ -492,9 +492,20 @@ test('submit 拒绝分支/脏工作区/verify 失败；merge 拒绝作者自合�
       reviews: [{ id: 50, user: { login: 'backend-scout' }, state: 'APPROVED', body: 'ok', commit_id: 'a'.repeat(40), submitted_at: '2026-12-29T00:00:00Z' }],
     });
     r = await runCliAsync(['merge', '99', '--as', 'lead', '--json'], { env: ctx.env });
+    assert.equal(r.code, 0, r.stderr + r.stdout);
+    j = parseJson(r.stdout);
+    assert.equal(j.merged, true);
+    // 作者=lead、没有任何评审 → 仍拒绝（不能自批）
+    ctx.state.pulls.push({
+      repo: 'moku/ecosystem', number: 98, title: 'lead 自己的 PR（无评审）', body: '', state: 'open', merged: false, mergeable: true,
+      user: { login: 'lead' }, head: { ref: 'feat/lead2', sha: 'a'.repeat(40), label: 'lead:feat/lead2' }, base: { ref: 'main', sha: '0'.repeat(40) },
+      html_url: `${ctx.mock.url}/moku/ecosystem/pulls/98`, commits: [{ sha: 'a'.repeat(40), commit: { message: 'x' } }], reviews: [],
+    });
+    r = await runCliAsync(['merge', '98', '--as', 'lead', '--json'], { env: ctx.env });
     assert.equal(r.code, 1);
     j = parseJson(r.stdout);
-    assert.match(j.error.message, /自己的 PR/);
+    assert.match(j.error.message, /APPROVED/);
+    const mergeCallsBefore = ctx.state.mergeCalls.length;
     // mergeable 不明确的 PR 也应拒绝
     ctx.state.pulls.push({
       repo: 'moku/ecosystem', number: 100, title: '不可合并', body: '', state: 'open', merged: false, mergeable: false,
@@ -506,7 +517,7 @@ test('submit 拒绝分支/脏工作区/verify 失败；merge 拒绝作者自合�
     assert.equal(r.code, 1);
     j = parseJson(r.stdout);
     assert.match(j.error.message, /不可合并|mergeable/);
-    assert.equal(ctx.state.mergeCalls.length, 0, '预检失败时绝不应调用合并 API');
+    assert.equal(ctx.state.mergeCalls.length, mergeCallsBefore, '预检失败时绝不应调用合并 API');
   } finally { await ctx.cleanup(); }
 });
 

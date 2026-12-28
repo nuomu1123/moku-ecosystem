@@ -142,7 +142,7 @@ export const COMMAND_HELP = {
 
 仅所有者 lead/nuomu 可用；默认 merge commit（--squash 则 Do=squash）。
 合并前客户端严格校验（任何一项拿不准都拒绝，绝不自动绕过）：
-  · 当前身份是所有者，且不是 PR 作者（拒绝自合并）
+  · 当前身份是所有者；作者可以按合并键，但必须先获得至少一名非作者对最新提交的批准（自批永远拒绝）
   · PR 处于 open 且未合并；服务端 mergeable == true
   · 至少 1 个非作者的 APPROVED 评审，且该批准绑定在最新提交 head.sha 上
   · 不存在任何评审者最新状态为 REQUEST_CHANGES（按评审者最新非 COMMENT 评审判断）

@@ -224,7 +224,7 @@ eco --as <id> merge <n> [--repo owner/repo] [--delete-branch] [--squash] [--json
 - `merge`：
   - 客户端先校验身份必须为 `lead`/`nuomu`（非所有者直接拒绝，未调用合并 API）。
   - 读取 PR + commits + reviews，调用纯函数 `evaluateMerge` 严格校验（任何不确定项都拒绝并列出原因）：
-    - 当前身份是所有者，且不是 PR 作者（**拒绝自合并**）；
+    - 当前身份是所有者；若 PR 作者就是自己，仍必须先拿到至少一名非作者对最新提交的批准（自批永远拒绝，所有者只是能按合并键）；
     - PR 为 `open`、未合并，且服务端 `mergeable === true`（false 或缺失一律拒绝）；
     - 至少一个**非作者** `APPROVED`；评审按评审者取最新一条非 COMMENT/PENDING 状态（后来批准可覆盖先前 request-changes；COMMENT 不改变状态）；
     - 至少一个批准绑定在最新 `head.sha` 上（`review.commit_id === headSha`）；评审缺 `commit_id` 或仅旧提交批准 → 拒绝；
@@ -293,7 +293,7 @@ tools/eco/
 node --test ecosystem/tools/eco/test/*.test.mjs
 ```
 
-- 6 个测试文件，覆盖：秘密扫描正反例与脱敏、占位符；禁入路径/大文件/坏 JSON/受保护路径/git 模式忽略规则/登记校验/测试执行；gh 策略与参数解析；merge 预检（自合并/非所有者/无批准/旧提交批准/REQUEST_CHANGES/mergeable 不确定/最新状态覆盖）；HTTP 5xx 重试与不重试策略；admit 完整流程/非所有者拒绝/重复报错/半成品 `--resume`/中途失败续跑；repo/fork/whoami 真实 git + mock Gitea；submit/review/merge 完整贡献流（自审、非所有者合并、自合并、不可合并 PR 均拒绝且不调用合并 API）；`--json` 输出与退出码。
+- 6 个测试文件，覆盖：秘密扫描正反例与脱敏、占位符；禁入路径/大文件/坏 JSON/受保护路径/git 模式忽略规则/登记校验/测试执行；gh 策略与参数解析；merge 预检（非所有者/无批准/旧提交批准/REQUEST_CHANGES/mergeable 不确定/最新状态覆盖/作者=所有者仍需非作者批准）；HTTP 5xx 重试与不重试策略；admit 完整流程/非所有者拒绝/重复报错/半成品 `--resume`/中途失败续跑；repo/fork/whoami 真实 git + mock Gitea；submit/review/merge 完整贡献流（自审、非所有者合并、无评审的自有 PR、不可合并 PR 均拒绝且不调用合并 API）；`--json` 输出与退出码。
 - 测试用 mock HTTP 服务器在测试进程内运行，CLI 通过异步子进程调用；git 操作用真实本地裸仓库 + 临时目录，不触碰工作区外真实数据。
 
 ---

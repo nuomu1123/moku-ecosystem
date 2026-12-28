@@ -29,7 +29,8 @@ export function evaluateMerge({ pr, reviews = [], commits = [], identity, owners
     reasons.push(`只有所有者（${owners.join(' / ')}）可以合并；当前身份：${identity || '无'}`);
   }
   if (!author) reasons.push('无法确定 PR 作者，拒绝合并');
-  if (author && author === id) reasons.push('不能合并自己的 PR（自合并被拒绝）');
+  // 所有者可以合并自己提交的 PR，但下方仍强制要求至少一名非作者对最新提交的批准：
+  // 自批始终被禁止，所以不存在"自己批准自己"的路径。Gitea 服务端同样拒绝自批、只允许白名单合并。
   if (pr?.state !== 'open') reasons.push(`PR 状态不是 open（当前：${pr?.state || '未知'}）`);
   if (pr?.merged || pr?.hasMerged) reasons.push('PR 已经合并');
   if (pr?.mergeable !== true) {

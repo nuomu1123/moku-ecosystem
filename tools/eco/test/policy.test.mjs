@@ -118,12 +118,15 @@ test('merge 预检：非作者批准 + 最新提交 + 无请求修改 → 通过
   assert.deepEqual(v.approvals, ['backend-scout']);
 });
 
-test('merge 预检：自合并、非所有者、无评审、旧提交批准、REQUEST_CHANGES、mergeable 不明确都拒绝', () => {
+test('merge 预检：所有者可在非作者批准后合并自己的 PR；非所有者、无评审、旧提交批准、REQUEST_CHANGES、mergeable 不明确都拒绝', () => {
   const reviewsOk = [rev('backend-scout', 'APPROVED', 'sha-head-1')];
-  // 自合并（作者=lead）
+  // 作者=lead：只要已有非作者批准，所有者可合并（自批仍不算数）
   let v = evaluateMerge({ pr: mkPr({ author: 'lead' }), reviews: [rev('backend-scout', 'APPROVED', 'sha-head-1')], identity: 'lead' });
+  assert.equal(v.ok, true, v.reasons.join('; '));
+  // 作者=lead 但只有自己的批准 → 拒绝
+  v = evaluateMerge({ pr: mkPr({ author: 'lead' }), reviews: [rev('lead', 'APPROVED', 'sha-head-1')], identity: 'lead' });
   assert.equal(v.ok, false);
-  assert.ok(v.reasons.some((r) => r.includes('自己的 PR')));
+  assert.ok(v.reasons.some((r) => r.includes('APPROVED')));
   // 非所有者
   v = evaluateMerge({ pr: mkPr(), reviews: reviewsOk, identity: 'backend-scout' });
   assert.equal(v.ok, false);
